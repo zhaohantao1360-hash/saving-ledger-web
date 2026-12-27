@@ -6,7 +6,7 @@
    - 新版本安装后不自动接管，等页面点「更新」发来 SKIP_WAITING 再切换，
      避免用户正在输入时被强制刷新。
 */
-const VERSION = '2.0.0';
+const VERSION = '2.0.1';
 const CACHE = 'saving-ledger-v2';
 const CORE = [
   './',
@@ -18,11 +18,19 @@ const CORE = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(CORE.map((url) => new Request(url, { cache: 'reload' }))))
-      .catch(() => {})
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // 逐个缓存，单个资源失败不影响其他资源
+    await Promise.allSettled(
+      CORE.map((url) => cache.add(new Request(url, { cache: 'reload' })))
+    );
+    // 从 v1 升上来的用户，旧 SW 是 cache-first，不立刻接管的话可能一直看到旧页面；
+    // v2 之后的更新仍然等页面点「更新」再切换，不打断正在输入的人。
+    try {
+      const keys = await caches.keys();
+      if (keys.indexOf('saving-ledger-v1') >= 0) await self.skipWaiting();
+    } catch (e) {}
+  })());
 });
 
 self.addEventListener('activate', (event) => {
