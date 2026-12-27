@@ -3,392 +3,2298 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f2e23">
+<meta name="theme-color" content="#0d241c">
+<meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="存钱">
+<meta name="description" content="多目标存钱小账本：记每笔存取、看进度和趋势、玩 52 周与 365 天挑战，数据只留在本机。">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>存钱小账本</title>
 <style>
   :root{
-    --bg:#0d241c;
-    --bg2:#12382a;
-    --card:rgba(255,255,255,.07);
-    --line:rgba(255,255,255,.12);
-    --ink:#eaf5ef;
-    --muted:rgba(234,245,239,.62);
+    --bg:#0a1f19;
+    --bg2:#0f2e24;
+    --card-a:rgba(255,255,255,.078);
+    --card-b:rgba(255,255,255,.032);
+    --line:rgba(255,255,255,.105);
+    --line-soft:rgba(255,255,255,.07);
+    --ink:#eaf6f0;
+    --muted:rgba(234,246,240,.58);
+    --muted2:rgba(234,246,240,.42);
     --mint:#7ef0b6;
     --mint2:#2ed58a;
     --gold:#ffd166;
+    --amber:#ffb56b;
+    --danger:#ff8f8f;
+    --r-lg:22px;
+    --r-md:16px;
+    --r-sm:12px;
+    --shadow:0 18px 44px -26px rgba(0,0,0,.95);
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px);
+    --safe-r:env(safe-area-inset-right,0px);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;min-height:100%}
+  html{background:var(--bg)}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
     color:var(--ink);
-    background:
-      radial-gradient(900px 500px at 10% -10%, #1c5a41 0%, transparent 60%),
-      radial-gradient(800px 500px at 110% 10%, #154a3a 0%, transparent 55%),
-      linear-gradient(170deg, var(--bg), var(--bg2));
-    background-attachment:fixed;
-    padding:22px 16px 40px;
     line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(760px 420px at 8% -6%, rgba(40,124,88,.55) 0%, rgba(40,124,88,0) 62%),
+      radial-gradient(680px 380px at 108% 4%, rgba(24,86,70,.5) 0%, rgba(24,86,70,0) 58%),
+      radial-gradient(900px 620px at 50% 115%, rgba(18,66,52,.55) 0%, rgba(18,66,52,0) 65%),
+      linear-gradient(168deg, var(--bg), var(--bg2));
+    background-attachment:fixed;
+    min-height:100vh;
   }
-  .app{max-width:520px;margin:0 auto}
-  h1{margin:0;font-size:22px;letter-spacing:.06em}
-  .sub{font-size:12px;color:var(--muted);margin-top:4px}
-  header{margin-bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  button,input,select{font-family:inherit}
+  button{cursor:pointer}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  /* ---------- shell ---------- */
+  .app{
+    max-width:560px;margin:0 auto;
+    padding:calc(var(--safe-t) + 14px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + 104px) calc(var(--safe-l) + 16px);
+  }
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 18px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .logo{
+    width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(150deg,#237a58,#0d3729);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px -14px #000;
+  }
+  .brand h1{font-size:18.5px;margin:0;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .brand .today{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .top-badge{
+    font-size:11px;color:var(--mint);border:1px solid rgba(126,240,182,.3);
+    background:rgba(126,240,182,.09);padding:5px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .view{display:block}
+  .view-enter{animation:viewIn .34s cubic-bezier(.22,.85,.25,1)}
+  @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .foot{text-align:center;font-size:11px;color:var(--muted2);margin:22px 0 4px}
+
+  /* ---------- desktop tab pill ---------- */
+  .tabs{display:none;gap:5px;background:rgba(255,255,255,.045);border:1px solid var(--line-soft);padding:5px;border-radius:999px;margin-bottom:18px}
   .tabs button{
-    flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);
-    padding:10px 0;border-radius:12px;font-size:14px;cursor:pointer;font-family:inherit;
+    flex:1;border:0;background:none;color:var(--muted);padding:9px 0;border-radius:999px;
+    font-size:13.5px;font-weight:600;transition:background .2s,color .2s;
   }
-  .tabs button.active{background:rgba(126,240,182,.14);border-color:rgba(126,240,182,.5);color:var(--ink);font-weight:600}
+  .tabs button.on{background:rgba(126,240,182,.15);color:var(--mint);box-shadow:inset 0 0 0 1px rgba(126,240,182,.3)}
+
+  /* ---------- bottom nav ---------- */
+  .bottomnav{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+    padding:7px 10px calc(var(--safe-b) + 7px) calc(env(safe-area-inset-right,0px) + 10px);
+    background:linear-gradient(180deg, rgba(9,26,21,.72), rgba(8,23,19,.97));
+    -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+    border-top:1px solid rgba(255,255,255,.075);
+  }
+  .nav-btn{
+    display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;
+    color:var(--muted);font-size:10.5px;padding:6px 0 5px;border-radius:14px;letter-spacing:.02em;
+    transition:color .18s,background .18s,transform .18s;
+  }
+  .nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+  .nav-btn.on{color:var(--mint);background:rgba(126,240,182,.10)}
+  .nav-btn:active{transform:scale(.95)}
+
+  /* ---------- cards ---------- */
   .card{
-    background:var(--card);border:1px solid var(--line);border-radius:20px;
-    padding:18px;margin-bottom:14px;backdrop-filter:blur(6px);
+    position:relative;background:linear-gradient(180deg,var(--card-a),var(--card-b));
+    border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;margin-bottom:14px;
+    box-shadow:var(--shadow);
   }
-  .goal-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
-  .link{border:none;background:none;color:var(--mint);font-size:13px;cursor:pointer;font-family:inherit;padding:4px 0}
-  .amount{margin:8px 0 4px;font-size:34px;font-weight:800;letter-spacing:-.01em}
-  .amount .of{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px}
-  .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;margin:10px 0 10px}
-  .bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--mint2),var(--mint));transition:width .5s cubic-bezier(.2,.8,.2,1)}
-  .meta{font-size:13px;color:var(--muted)}
-  .meta b{color:var(--mint);font-weight:700}
-  .pct{float:right;font-size:13px;color:var(--mint);font-weight:700}
+  .card::before{
+    content:"";position:absolute;left:14px;right:14px;top:0;height:1px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);pointer-events:none;
+  }
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .card-head h2{margin:0}
+  h2{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.08em;margin:0 0 10px}
+  .lead{font-size:12.5px;color:var(--muted);margin:-2px 0 12px;line-height:1.55}
+  .hint-line{font-size:11.5px;color:var(--muted2);margin:10px 0 0;line-height:1.5}
+  .link{border:0;background:none;color:var(--mint);font-size:12.5px;padding:4px 0;font-weight:600}
+  .link:active{opacity:.7}
+  .muted{color:var(--muted)}
 
-  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
-  .quick button{
-    padding:11px 0;border-radius:12px;border:1px solid var(--line);
-    background:rgba(255,255,255,.06);color:var(--ink);font-size:15px;cursor:pointer;font-family:inherit;
+  /* ---------- hero ---------- */
+  .hero{
+    overflow:hidden;
+    background:
+      radial-gradient(130% 130% at 100% 0%, rgba(126,240,182,.17), rgba(126,240,182,0) 58%),
+      linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
   }
-  .quick button:active{background:rgba(126,240,182,.18)}
-  .row{display:flex;gap:8px}
-  .row input{
-    flex:1;min-width:0;padding:12px 12px;border-radius:12px;border:1px solid var(--line);
-    background:rgba(0,0,0,.22);color:var(--ink);font-size:15px;font-family:inherit;
+  .hero .label{font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .hero .total{font-size:38px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin:6px 0 2px}
+  .hero-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .hero-foot .sub{font-size:11.5px;color:var(--muted)}
+  .hero-chip{
+    font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;
+    border:1px solid rgba(126,240,182,.28);background:rgba(126,240,182,.1);color:var(--mint);
   }
-  .row input:focus{outline:2px solid rgba(126,240,182,.5);border-color:transparent}
-  .btn{
-    border:none;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;
-    color:#082016;background:linear-gradient(180deg,#9df7c9,#35d68c);font-family:inherit;white-space:nowrap;
+  .hero-chip.down{border-color:rgba(255,181,107,.3);background:rgba(255,181,107,.1);color:var(--amber)}
+  .streak-pill{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+    padding:4px 10px;border-radius:999px;color:var(--gold);
+    border:1px solid rgba(255,209,102,.3);background:rgba(255,209,102,.1);
   }
-  .btn:active{transform:translateY(1px)}
-  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
 
-  h2{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 8px;letter-spacing:.06em}
-  ul.records{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-  ul.records li{
-    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
-    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+  /* ---------- goal ---------- */
+  .goal-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-top:-4px;scrollbar-width:none}
+  .goal-chips::-webkit-scrollbar{display:none}
+  .gchip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+    background:rgba(255,255,255,.045);color:var(--muted);padding:7px 12px;border-radius:999px;
+    font-size:12.5px;white-space:nowrap;transition:.18s;
   }
-  ul.records li .amt{font-weight:700;color:var(--mint);font-size:16px}
-  ul.records li .note{flex:1;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  ul.records li .date{font-size:12px;color:rgba(234,245,239,.45)}
-  ul.records li .del{border:none;background:none;color:rgba(234,245,239,.4);font-size:16px;cursor:pointer;padding:0 2px}
-  .empty{font-size:13px;color:var(--muted);padding:6px 0}
+  .gchip.on{color:var(--ink);border-color:rgba(126,240,182,.5);background:rgba(126,240,182,.13);font-weight:600}
+  .gchip.add{color:var(--mint);border-style:dashed;border-color:rgba(126,240,182,.35)}
+  .goal-head{display:flex;align-items:center;gap:12px}
+  .goal-emoji{
+    width:46px;height:46px;flex:0 0 46px;border-radius:15px;display:grid;place-items:center;font-size:23px;
+    background:linear-gradient(150deg, rgba(126,240,182,.18), rgba(126,240,182,.05));
+    border:1px solid rgba(126,240,182,.22);
+  }
+  .goal-title{flex:1;min-width:0}
+  .goal-name{font-size:16px;font-weight:700;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .goal-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .icon-btn{
+    border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);
+    font-size:12px;padding:7px 11px;border-radius:10px;white-space:nowrap;
+  }
+  .icon-btn:active{transform:scale(.96)}
+  .goal-figure{display:flex;align-items:baseline;gap:6px;margin:16px 0 2px}
+  .goal-figure .num{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .goal-figure .of{font-size:13px;color:var(--muted)}
+  .goal-figure .pct{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--mint)}
+  .bar{height:10px;border-radius:999px;background:rgba(0,0,0,.28);overflow:hidden;margin:12px 0 10px;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+  .bar>i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--mint2),var(--mint));
+    box-shadow:0 0 14px rgba(126,240,182,.5);
+    transition:width .6s cubic-bezier(.22,.85,.25,1);
+  }
+  .bar.thin{height:7px;margin:10px 0 14px}
+  .bar>i.gold{background:linear-gradient(90deg,#e6a93c,var(--gold));box-shadow:0 0 14px rgba(255,209,102,.4)}
+  .goal-remain{font-size:12.5px;color:var(--muted)}
+  .goal-remain b{color:var(--ink);font-weight:700}
+  .goal-remain b.ok{color:var(--gold)}
+  .pace{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  .pace-item{background:rgba(0,0,0,.16);border:1px solid var(--line-soft);border-radius:13px;padding:9px 8px;text-align:center}
+  .pace-item b{display:block;font-size:14px;font-weight:700;letter-spacing:-.01em}
+  .pace-item span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+  .pace-item.wide{grid-column:span 3;display:flex;align-items:baseline;justify-content:center;gap:8px;background:rgba(126,240,182,.06);border-color:rgba(126,240,182,.16)}
+  .pace-item.wide b{color:var(--mint);font-size:14px}
+  .pace-item.wide span{margin:0}
+  .empty-goal{text-align:center;padding:26px 18px}
+  .empty-goal .eg-emoji{font-size:34px;margin-bottom:8px}
+  .empty-goal h2{font-size:16px;color:var(--ink);letter-spacing:0;margin-bottom:6px}
+  .empty-goal .lead{max-width:260px;margin:0 auto 16px}
 
-  .goal-form{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
-  .goal-form.open{display:block}
-  .goal-form label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
-  .goal-form input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);font-size:15px;font-family:inherit}
-  .goal-form .row{margin-top:12px}
+  /* ---------- record form ---------- */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:14px;padding:4px;margin-bottom:14px}
+  .seg button{
+    border:0;background:none;color:var(--muted);padding:9px 0;border-radius:11px;
+    font-size:13.5px;font-weight:600;transition:.18s;
+  }
+  .seg button.on{background:rgba(126,240,182,.16);color:var(--mint);box-shadow:inset 0 0 0 1px rgba(126,240,182,.35)}
+  .seg button.on.out{background:rgba(255,181,107,.14);color:var(--amber);box-shadow:inset 0 0 0 1px rgba(255,181,107,.35)}
+  .amount-row{display:flex;align-items:baseline;gap:7px;padding:2px 2px 8px;border-bottom:1px solid var(--line-soft);margin-bottom:13px}
+  .amount-row .cur{font-size:22px;font-weight:600;color:var(--muted)}
+  .amt-input{
+    flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ink);
+    font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.2;padding:0;
+    font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;
+  }
+  .amt-input::-webkit-outer-spin-button,.amt-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .amt-input::placeholder{color:rgba(234,246,240,.2)}
+  .quick-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{
+    border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);
+    font-size:12.5px;padding:7px 13px;border-radius:10px;transition:.16s;font-weight:600;
+  }
+  .chip.on{border-color:rgba(126,240,182,.5);background:rgba(126,240,182,.15);color:var(--mint)}
+  .chip:active{transform:scale(.95)}
+  .field-label{font-size:11.5px;color:var(--muted);margin-bottom:7px;letter-spacing:.04em}
+  .tag-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .tag{
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+    font-size:12px;padding:6px 11px;border-radius:999px;transition:.16s;
+  }
+  .tag.on{color:var(--mint);border-color:rgba(126,240,182,.45);background:rgba(126,240,182,.13);font-weight:600}
+  .tag.out.on{color:var(--amber);border-color:rgba(255,181,107,.45);background:rgba(255,181,107,.12)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+  .field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);min-width:0}
+  .field input,.field select{
+    width:100%;background:rgba(0,0,0,.26);border:1px solid var(--line);border-radius:12px;
+    padding:11px 11px;color:var(--ink);font-size:14px;outline:none;min-width:0;
+    transition:border-color .18s,box-shadow .18s;appearance:none;-webkit-appearance:none;
+  }
+  .field select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+  .field input:focus,.field select:focus{border-color:rgba(126,240,182,.5);box-shadow:0 0 0 3px rgba(126,240,182,.12)}
+  .field input[type=date]{color-scheme:dark}
+  .primary{
+    width:100%;border:0;border-radius:15px;padding:15px;font-size:15.5px;font-weight:800;
+    color:#062018;background:linear-gradient(180deg,#a8f8ce,#37d98f);
+    box-shadow:0 14px 30px -16px rgba(46,213,138,.95),inset 0 1px 0 rgba(255,255,255,.55);
+    letter-spacing:.02em;transition:transform .12s,filter .18s;
+  }
+  .primary:active{transform:translateY(1px) scale(.995)}
+  .primary.out{background:linear-gradient(180deg,#ffd49b,#f0a24a);color:#2a1604;box-shadow:0 14px 30px -16px rgba(240,162,74,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+  .primary:disabled{opacity:.55}
 
-  .method{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);margin-bottom:10px}
-  .method b{display:block;font-size:15px;margin-bottom:4px}
-  .method span{font-size:13px;color:var(--muted)}
+  /* ---------- ledger ---------- */
+  .search-row{display:flex;gap:8px;margin-bottom:9px}
+  .search-row input{
+    flex:1;min-width:0;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:12px;
+    padding:10px 12px;color:var(--ink);font-size:13px;outline:none;
+  }
+  .search-row input:focus{border-color:rgba(126,240,182,.4)}
+  .search-row select{
+    flex:0 0 auto;max-width:42%;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:12px;
+    padding:10px 8px;color:var(--muted);font-size:12.5px;outline:none;appearance:none;-webkit-appearance:none;
+  }
+  .filter-row{display:flex;gap:7px;margin-bottom:12px}
+  .fchip{
+    border:1px solid var(--line-soft);background:transparent;color:var(--muted);
+    font-size:12px;padding:5px 12px;border-radius:999px;transition:.16s;
+  }
+  .fchip.on{color:var(--ink);border-color:rgba(126,240,182,.45);background:rgba(126,240,182,.12);font-weight:600}
+  .month-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    font-size:11.5px;color:var(--muted);padding:12px 2px 7px;letter-spacing:.03em;
+  }
+  .month-head:first-child{padding-top:2px}
+  .month-head .num{font-weight:600;color:rgba(126,240,182,.85)}
+  .month-head .num.out{color:var(--amber)}
+  .rec-list{display:flex;flex-direction:column;gap:6px}
+  .rec{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:9px 10px;border-radius:13px;border:1px solid rgba(255,255,255,.055);
+    background:rgba(255,255,255,.035);color:inherit;transition:background .16s,transform .16s;
+  }
+  .rec:active{background:rgba(255,255,255,.075);transform:scale(.995)}
+  .rec-ico{
+    width:29px;height:29px;flex:0 0 29px;border-radius:9px;display:grid;place-items:center;
+    font-size:14px;font-weight:700;
+  }
+  .rec-ico.in{background:rgba(126,240,182,.13);color:var(--mint);border:1px solid rgba(126,240,182,.2)}
+  .rec-ico.out{background:rgba(255,181,107,.12);color:var(--amber);border:1px solid rgba(255,181,107,.2)}
+  .rec-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .rec-title{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec-meta{font-size:10.5px;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec-amt{font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+  .rec-amt.in{color:var(--mint)}
+  .rec-amt.out{color:var(--amber)}
+  .empty{text-align:center;padding:26px 10px 18px;color:var(--muted)}
+  .empty span{font-size:26px;display:block;margin-bottom:6px;opacity:.8}
+  .empty p{font-size:12.5px;margin:0}
+
+  /* ---------- stats ---------- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+  .stat{background:linear-gradient(180deg,var(--card-a),var(--card-b));border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow)}
+  .stat span{font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+  .stat b{display:block;font-size:21px;font-weight:800;margin-top:5px;letter-spacing:-.02em;line-height:1.2}
+  .stat em{display:block;font-style:normal;font-size:10.5px;color:var(--muted2);margin-top:3px}
+  .stat.wide{grid-column:span 2;background:linear-gradient(120deg, rgba(126,240,182,.11), rgba(255,255,255,.03) 70%)}
+  .stat.wide b{color:var(--mint)}
+  .chart{display:block;width:100%;height:auto;overflow:visible}
+  .chart text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:rgba(234,246,240,.45);font-size:9.5px;font-variant-numeric:tabular-nums}
+  .chart-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:30px 10px;border:1px dashed var(--line);border-radius:14px}
+  .legend{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .legend i{width:7px;height:7px;border-radius:2px;display:inline-block;margin-left:6px}
+  .legend i:first-child{margin-left:0}
+  .lg-in{background:linear-gradient(180deg,var(--mint),var(--mint2))}
+  .lg-net{background:linear-gradient(180deg,var(--gold),#e0a83a)}
+  .cat-row{margin-bottom:12px}
+  .cat-row:last-child{margin-bottom:4px}
+  .cat-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px}
+  .cat-top span{color:var(--ink)}
+  .cat-top em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+  .track{height:7px;border-radius:999px;background:rgba(0,0,0,.26);overflow:hidden}
+  .track>i{display:block;height:100%;border-radius:999px;transition:width .5s cubic-bezier(.22,.85,.25,1)}
+  .cat-note{font-size:11px;color:var(--muted2);margin-top:10px}
+
+  /* ---------- challenges ---------- */
+  .chal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 2px}
+  .chal-stats>div{background:rgba(0,0,0,.16);border:1px solid var(--line-soft);border-radius:13px;padding:9px 6px;text-align:center;min-width:0}
+  .chal-stats b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chal-stats b i{font-style:normal;font-size:10px;color:var(--muted2);font-weight:600;margin-left:1px}
+  .chal-stats span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .check{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--muted);margin:12px 0 14px;line-height:1.45}
+  .check input{appearance:none;-webkit-appearance:none;width:17px;height:17px;flex:0 0 17px;margin:0;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.25);position:relative;top:1px}
+  .check input:checked{background:linear-gradient(180deg,var(--mint),var(--mint2));border-color:transparent}
+  .check input:checked::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:2px solid #08251a;border-top:0;border-left:0;transform:rotate(42deg)}
+  .grid-52{display:grid;grid-template-columns:repeat(auto-fill,minmax(63px,1fr));gap:7px}
+  .wk{
+    border:1px solid var(--line-soft);background:rgba(255,255,255,.04);border-radius:11px;
+    padding:7px 4px 6px;text-align:center;color:var(--muted);transition:.16s;
+  }
+  .wk .wn{display:block;font-size:9.5px;color:var(--muted2)}
+  .wk .wa{display:block;font-size:12px;font-weight:700;margin-top:1px;color:var(--ink)}
+  .wk:active{transform:scale(.96)}
+  .wk.on{background:linear-gradient(180deg, rgba(126,240,182,.2), rgba(46,213,138,.1));border-color:rgba(126,240,182,.45)}
+  .wk.on .wa,.wk.on .wn{color:var(--mint)}
+  .pick-row{display:flex;align-items:center;gap:9px;margin:2px 0 10px}
+  .pick-box{
+    flex:1;border:1px dashed rgba(255,209,102,.32);background:rgba(255,209,102,.07);
+    border-radius:13px;padding:11px 12px;font-size:12px;color:var(--muted);min-width:0;
+  }
+  .pick-box b{color:var(--gold);font-size:17px;font-weight:800;margin-left:3px}
+  .btn-soft{
+    border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);
+    font-size:12.5px;font-weight:600;padding:10px 14px;border-radius:12px;white-space:nowrap;
+  }
+  .btn-soft:active{transform:scale(.97)}
+  .btn-soft.wide{width:100%;margin-top:10px;padding:12px}
+  .range-row{display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:11.5px;color:var(--muted)}
+  .range-row input{
+    width:62px;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:9px;
+    color:var(--ink);font-size:12.5px;padding:7px 8px;text-align:center;outline:none;
+  }
+  .grid-365{display:grid;grid-template-columns:repeat(auto-fill,minmax(31px,1fr));gap:4px;margin-top:12px}
+  .d{
+    aspect-ratio:1/1;border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.025);
+    border-radius:7px;color:var(--muted2);font-size:9.5px;padding:0;line-height:1;
+    display:grid;place-items:center;transition:.14s;font-variant-numeric:tabular-nums;
+  }
+  .d:active{transform:scale(.9)}
+  .d.on{background:linear-gradient(180deg, rgba(126,240,182,.28), rgba(46,213,138,.16));border-color:rgba(126,240,182,.45);color:var(--mint);font-weight:700}
+  .d.pick{border-color:var(--gold);color:var(--gold);background:rgba(255,209,102,.12);font-weight:700;box-shadow:0 0 0 1px rgba(255,209,102,.3)}
+  .method{padding:12px 14px;border-radius:15px;background:rgba(255,255,255,.045);border:1px solid var(--line-soft);margin-bottom:8px}
+  .method b{display:block;font-size:13.5px;margin-bottom:3px}
+  .method span{font-size:12px;color:var(--muted);line-height:1.5}
   .method em{font-style:normal;color:var(--gold);font-weight:700}
-  .daily{
-    margin-top:14px;padding:14px 16px;border-radius:16px;font-size:14px;
-    background:linear-gradient(135deg, rgba(255,209,102,.16), rgba(126,240,182,.10));
-    border:1px solid rgba(255,209,102,.3);
+  .tip{
+    margin-top:12px;padding:13px 14px;border-radius:15px;font-size:12.5px;line-height:1.55;
+    background:linear-gradient(135deg, rgba(255,209,102,.15), rgba(126,240,182,.09));
+    border:1px solid rgba(255,209,102,.26);
   }
+  .tip b{color:var(--gold)}
+
+  /* ---------- me ---------- */
+  .quick-edit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+  .quick-edit .field span{text-align:center;font-size:10px}
+  .quick-edit .field input{text-align:center;padding:10px 4px;font-size:14px}
+  .goal-list{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+  .goal-row{display:flex;align-items:center;gap:10px;padding:11px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line-soft)}
+  .goal-row.archived{opacity:.62}
+  .gr-emoji{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:rgba(126,240,182,.1);border:1px solid rgba(126,240,182,.16)}
+  .gr-main{flex:1;min-width:0}
+  .gr-name{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gr-name .badge{font-size:9.5px;color:var(--mint);border:1px solid rgba(126,240,182,.35);border-radius:5px;padding:0 4px;margin-left:5px;font-weight:600;vertical-align:1px}
+  .gr-sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .gr-bar{height:4px;border-radius:999px;background:rgba(0,0,0,.25);overflow:hidden;margin-top:5px;max-width:150px}
+  .gr-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint2),var(--mint))}
+  .gr-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:110px}
+  .mini{border:1px solid var(--line-soft);background:transparent;color:var(--muted);font-size:10.5px;padding:5px 7px;border-radius:8px}
+  .mini:active{background:rgba(255,255,255,.08)}
+  .btn-stack{display:flex;flex-direction:column;gap:7px}
+  .row-btn{
+    display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;width:100%;
+    padding:11px 13px;border-radius:13px;border:1px solid var(--line-soft);background:rgba(255,255,255,.035);color:var(--ink);
+  }
+  .row-btn span{font-size:13px;font-weight:600}
+  .row-btn em{font-style:normal;font-size:10.5px;color:var(--muted2)}
+  .row-btn:active{background:rgba(255,255,255,.07)}
+  .row-btn.danger{margin-top:10px;border-color:rgba(255,143,143,.3);background:rgba(255,143,143,.07)}
+  .row-btn.danger span{color:var(--danger)}
+  .kv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line-soft)}
+  .kv:last-of-type{border-bottom:0}
+  .kv b{color:var(--ink);font-weight:600;font-size:12.5px;text-align:right}
+
+  /* ---------- modal ---------- */
+  body.locked{overflow:hidden}
+  .modal-back{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(3,11,8,.62);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    animation:fadeIn .2s ease;
+  }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .sheet{
+    width:100%;max-width:520px;max-height:90vh;overflow:auto;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,#133428,#0e2820);
+    border:1px solid rgba(255,255,255,.12);border-radius:24px 24px 0 0;
+    padding:16px 18px calc(var(--safe-b) + 18px);
+    box-shadow:0 -20px 60px -20px rgba(0,0,0,.9);
+    animation:sheetUp .28s cubic-bezier(.22,.85,.25,1);
+  }
+  @keyframes sheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .sheet-head h3{margin:0;font-size:16px;font-weight:700;letter-spacing:.01em}
+  .sheet-x{
+    width:30px;height:30px;border-radius:10px;border:1px solid var(--line-soft);
+    background:rgba(255,255,255,.05);color:var(--muted);font-size:13px;display:grid;place-items:center;
+  }
+  .sheet-body .field{margin-bottom:10px}
+  .sheet-body .two-col{margin-bottom:0}
+  .sheet-actions{display:flex;gap:8px;margin-top:16px}
+  .mbtn{
+    flex:1;border-radius:14px;padding:13px 8px;font-size:14px;font-weight:700;border:1px solid transparent;
+  }
+  .mbtn.primary{color:#062018;background:linear-gradient(180deg,#a8f8ce,#37d98f);box-shadow:0 12px 26px -16px rgba(46,213,138,.9)}
+  .mbtn.ghost{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink);font-weight:600}
+  .mbtn.danger{background:linear-gradient(180deg,#ff9d9d,#e85555);color:#2a0808}
+  .mbtn.danger-ghost{background:rgba(255,143,143,.1);border-color:rgba(255,143,143,.32);color:var(--danger);font-weight:600;flex:0 0 74px}
+  .emoji-pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .emoji{
+    width:38px;height:38px;border-radius:12px;border:1px solid var(--line-soft);
+    background:rgba(255,255,255,.04);font-size:18px;display:grid;place-items:center;transition:.16s;
+  }
+  .emoji.on{border-color:rgba(126,240,182,.5);background:rgba(126,240,182,.15);transform:scale(1.04)}
+
+  /* ---------- toast ---------- */
   .toast{
-    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
-    background:#1b3d31;color:var(--ink);border:1px solid rgba(126,240,182,.4);
-    padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;
-    transition:opacity .25s, transform .25s;z-index:9;
+    position:fixed;left:50%;bottom:calc(var(--safe-b) + 88px);z-index:70;
+    transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;
+    display:flex;align-items:center;gap:10px;
+    max-width:calc(100vw - 32px);
+    background:rgba(24,58,46,.97);color:var(--ink);
+    border:1px solid rgba(126,240,182,.3);border-radius:20px;
+    padding:11px 15px;font-size:13px;line-height:1.4;box-shadow:0 16px 40px -18px rgba(0,0,0,.9);
+    transition:opacity .22s,transform .22s;
   }
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+  .toast span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .toast-action{
+    border:0;background:rgba(126,240,182,.16);color:var(--mint);font-weight:700;font-size:12.5px;
+    padding:5px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .toast-action[hidden]{display:none}
+
+  /* ---------- sw banner ---------- */
+  .sw-banner{
+    position:fixed;left:50%;top:calc(var(--safe-t) + 8px);transform:translateX(-50%);z-index:75;
+    display:flex;align-items:center;gap:10px;
+    background:rgba(19,52,40,.97);border:1px solid rgba(255,209,102,.38);border-radius:999px;
+    padding:8px 10px 8px 15px;font-size:12.5px;color:var(--ink);
+    box-shadow:0 16px 40px -20px rgba(0,0,0,.95);animation:swIn .3s ease;
+  }
+  .sw-banner[hidden]{display:none}
+  .sw-banner button{border:0;background:rgba(255,209,102,.2);color:var(--gold);font-weight:700;font-size:12px;padding:6px 12px;border-radius:999px}
+  @keyframes swIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+  /* ---------- confetti ---------- */
+  .confetti{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+  .confetti i{
+    position:absolute;top:-14px;left:var(--x);width:7px;height:11px;border-radius:2px;
+    background:var(--c);opacity:.95;transform:rotate(var(--r));
+    animation:confFall var(--t) cubic-bezier(.3,.4,.5,1) var(--delay) forwards;
+  }
+  @keyframes confFall{
+    0%{transform:translateY(0) rotate(var(--r));opacity:1}
+    100%{transform:translateY(108vh) rotate(calc(var(--r) + 660deg));opacity:0}
+  }
+
+  /* ---------- responsive ---------- */
+  @media (min-width:780px){
+    .app{max-width:900px;padding:30px 30px 44px}
+    .bottomnav{display:none}
+    .tabs{display:flex}
+    .toast{bottom:30px}
+    .home-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:16px;align-items:start}
+    .home-grid .col{min-width:0}
+    .hero .total{font-size:42px}
+    .grid-365{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}
+    .sheet{max-width:540px;border-radius:24px;max-height:85vh;padding-bottom:20px}
+    .modal-back{align-items:center}
+    .card{padding:20px}
+  }
+  @media (max-width:359px){
+    .hero .total{font-size:33px}
+    .amt-input{font-size:33px}
+    .grid-52{grid-template-columns:repeat(auto-fill,minmax(57px,1fr))}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+  :focus-visible{outline:2px solid rgba(126,240,182,.65);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
-    <div>
-      <h1>存钱小账本</h1>
-      <div class="sub">先存后花，慢慢变多</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🌿</div>
+      <div>
+        <h1>存钱小账本</h1>
+        <div class="today" id="todayLabel"></div>
+      </div>
     </div>
+    <span class="top-badge" id="topBadge">本机存储</span>
   </header>
 
-  <nav class="tabs">
-    <button data-tab="home" class="active">存钱</button>
-    <button data-tab="tips">方法</button>
+  <nav class="tabs" aria-label="主导航">
+    <button data-tab="home" class="on">总览</button>
+    <button data-tab="stats">统计</button>
+    <button data-tab="challenge">挑战</button>
+    <button data-tab="me">我的</button>
   </nav>
 
-  <section id="tab-home">
-    <div class="card">
-      <div class="goal-top">
-        <span id="goalName">我的存钱目标</span>
-        <button class="link" id="editGoalBtn">改目标</button>
-      </div>
-      <div class="amount"><span id="savedAmt">¥0</span><span class="of">/ <span id="targetAmt">¥10,000</span></span></div>
-      <div class="pct" id="pct" style="float:none"></div>
-      <div class="bar"><i id="barFill"></i></div>
-      <div class="meta" id="goalMeta"></div>
-
-      <div class="goal-form" id="goalForm">
-        <label for="gName">目标名字</label>
-        <input id="gName" maxlength="20" placeholder="例如：旅行基金">
-        <div class="row">
-          <div style="flex:1">
-            <label for="gTarget">目标金额（元）</label>
-            <input id="gTarget" type="number" inputmode="decimal" min="0" step="1">
-          </div>
-          <div style="flex:1">
-            <label for="gDeadline">目标日期</label>
-            <input id="gDeadline" type="date">
-          </div>
-        </div>
-        <label for="gInitial">已经存了多少（元）</label>
-        <input id="gInitial" type="number" inputmode="decimal" min="0" step="1">
-        <div class="row">
-          <button class="btn" id="saveGoal">保存目标</button>
-          <button class="btn ghost" id="cancelGoal">取消</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="quick">
-        <button data-amt="10">¥10</button>
-        <button data-amt="50">¥50</button>
-        <button data-amt="100">¥100</button>
-        <button data-amt="500">¥500</button>
-      </div>
-      <div class="row">
-        <input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="金额">
-        <button class="btn" id="addBtn">存下来</button>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <input id="note" maxlength="30" placeholder="备注（可不填，如：少喝一杯奶茶）">
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>最近存入</h2>
-      <ul class="records" id="records"></ul>
-      <div class="empty" id="emptyTip">还没有记录，点上面的按钮存第一笔吧。</div>
-    </div>
-  </section>
-
-  <section id="tab-tips" hidden>
-    <div class="card">
-      <h2>几种存钱方法</h2>
-      <div class="method"><b>先存后花</b><span>工资一到账，先转 <em>10%</em> 到存钱账户，剩下的再拿来花。先付给自己。</span></div>
-      <div class="method"><b>52 周存钱法</b><span>第 1 周存 ¥10，第 2 周 ¥20……每周多存 ¥10。最后一周 ¥520，一年一共 <em>¥13,780</em>。</span></div>
-      <div class="method"><b>365 天存钱法</b><span>每天从 ¥1 到 ¥365 里挑一个数存下，一年最多 <em>¥66,795</em>。手头紧的日子就挑小数字。</span></div>
-      <div class="method"><b>50 / 30 / 20</b><span>收入里 50% 给必需，30% 给想要，20% 存起来。</span></div>
-      <div class="method"><b>24 小时冷静期</b><span>想买超过 ¥300 的东西，先放购物车等一天，还想要再买。</span></div>
-      <div class="method"><b>零头存起来</b><span>每笔消费凑个整，把零头存进去：花了 ¥27，就存 ¥3。</span></div>
-      <div class="daily" id="dailyTip"></div>
-    </div>
-  </section>
+  <main id="view" class="view"></main>
+  <footer class="foot">先存后花 · 数据只留在这台设备</footer>
 </div>
-<div class="toast" id="toast">已存入</div>
+
+<nav class="bottomnav" aria-label="底部导航">
+  <button class="nav-btn on" data-tab="home" aria-label="总览">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.6v-5.4H9.6V21H5a1 1 0 0 1-1-1z"/></svg>
+    <span>总览</span>
+  </button>
+  <button class="nav-btn" data-tab="stats" aria-label="统计">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-4"/><path d="M3 20h18"/></svg>
+    <span>统计</span>
+  </button>
+  <button class="nav-btn" data-tab="challenge" aria-label="挑战">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H4.5v1.5A3.5 3.5 0 0 0 8 10M16 5h3.5v1.5A3.5 3.5 0 0 1 16 10"/><path d="M12 13v4M9 20h6"/></svg>
+    <span>挑战</span>
+  </button>
+  <button class="nav-btn" data-tab="me" aria-label="我的">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20.2a7.4 7.4 0 0 1 14.4 0"/></svg>
+    <span>我的</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg">已存入</span>
+  <button class="toast-action" id="toastAction" hidden>撤回</button>
+</div>
+
+<div class="sw-banner" id="swBanner" hidden>
+  <span>有新版本</span>
+  <button id="swReload" type="button">更新</button>
+</div>
+
+<div id="modalRoot"></div>
 
 <script>
 (function () {
-  const $ = (id) => document.getElementById(id);
-  const KEY = 'saving-ledger-v1';
-  const pad = (n) => String(n).padStart(2, '0');
+  'use strict';
 
-  function todayStr() {
-    const d = new Date();
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  /* ============================================================
+     基础工具
+     ============================================================ */
+  const KEY = 'saving-ledger-v2';
+  const V1KEY = 'saving-ledger-v1';
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  const CATS_IN = ['工资结余', '省下消费', '副业/奖金', '零钱凑整', '利息/理财', '挑战打卡', '其他'];
+  const CATS_OUT = ['临时周转', '计划支出', '调整'];
+  const catsFor = (type) => (type === 'out' ? CATS_OUT : CATS_IN);
+  const allCats = () => CATS_IN.concat(CATS_OUT);
+  const EMOJIS = ['🌱', '✈️', '🏠', '🚗', '🎓', '💍', '🎁', '📱', '🏖️', '🧸', '💰', '🛟'];
+
+  function todayStr(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseDate(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function dateFromAt(at) {
+    const d = new Date(Number(at) || Date.now());
+    return isNaN(d.getTime()) ? todayStr() : todayStr(d);
   }
   function daysBetween(a, b) {
-    return Math.round((Date.parse(b + 'T00:00:00') - Date.parse(a + 'T00:00:00')) / 86400000);
+    const A = parseDate(a), B = parseDate(b);
+    if (!A || !B) return null;
+    return Math.round((B.getTime() - A.getTime()) / 86400000);
+  }
+  function addMonthsStr(months) {
+    const d = new Date();
+    d.setMonth(d.getMonth() + months);
+    return todayStr(d);
   }
   function fmt(n) {
-    const v = Math.round(n * 100) / 100;
-    return '¥' + v.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+    const v = Math.round((Number(n) || 0) * 100) / 100;
+    const neg = v < 0;
+    const a = Math.abs(v);
+    const s = a.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+    return (neg ? '−' : '') + '¥' + s;
   }
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; }
+  function shortNum(n) {
+    const v = Math.round(Number(n) || 0);
+    if (Math.abs(v) >= 10000) {
+      const w = v / 10000;
+      return (Math.abs(w) >= 10 ? Math.round(w) : Math.round(w * 10) / 10) + '万';
+    }
+    return String(v);
   }
-  function defaultState() {
+  function mdLabel(date) {
+    if (!parseDate(date)) return '—';
+    const y = date.slice(0, 4), m = Number(date.slice(5, 7)), d = Number(date.slice(8, 10));
+    return y === String(new Date().getFullYear()) ? m + '月' + d + '日' : y + '/' + pad2(m) + '/' + pad2(d);
+  }
+  function shortDate(date) {
+    if (!parseDate(date)) return '—';
+    return Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10));
+  }
+  function monthLabelNow() {
     const d = new Date();
-    d.setMonth(d.getMonth() + 6);
-    const dl = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月';
+  }
+
+  /* ============================================================
+     数据层
+     ============================================================ */
+  function defaultGoal() {
     return {
-      goal: { name: '我的存钱目标', target: 10000, deadline: dl, initial: 0 },
-      records: []
+      id: uid(),
+      name: '我的存钱目标',
+      emoji: '🌱',
+      target: 10000,
+      deadline: addMonthsStr(6),
+      initial: 0,
+      createdAt: Date.now(),
+      archived: false
     };
   }
-  let state = load() || defaultState();
-  if (!state.goal) state.goal = defaultState().goal;
-  if (!Array.isArray(state.records)) state.records = [];
+  function defaultState() {
+    const g = defaultGoal();
+    return {
+      version: 2,
+      goals: [g],
+      activeGoalId: g.id,
+      records: [],
+      settings: { quick: [10, 50, 100, 500], autoRecordChallenge: true },
+      challenges: { w52: { done: {} }, d365: { done: {}, picks: {}, range: [1, 365] } },
+      meta: { createdAt: Date.now() }
+    };
+  }
+
+  function normalizeState(input) {
+    const st = (input && typeof input === 'object') ? input : {};
+
+    if (!Array.isArray(st.goals)) st.goals = [];
+    st.goals = st.goals.filter((g) => g && typeof g === 'object').map((g) => ({
+      id: String(g.id || uid()),
+      name: String(g.name || '存钱目标').slice(0, 30),
+      emoji: String(g.emoji || '🌱').slice(0, 6),
+      target: Math.max(0, Number(g.target) || 0),
+      deadline: parseDate(g.deadline) ? String(g.deadline) : '',
+      initial: Math.max(0, round2(Number(g.initial) || 0)),
+      createdAt: Number(g.createdAt) || Date.now(),
+      archived: !!g.archived
+    }));
+
+    const seen = new Set();
+    st.goals.forEach((g) => { while (seen.has(g.id)) g.id = uid(); seen.add(g.id); });
+
+    const goalIds = new Set(st.goals.map((g) => g.id));
+    const fallbackGoal = (st.goals[0] || {}).id || '';
+    st.records = (Array.isArray(st.records) ? st.records : []).filter((r) => r && typeof r === 'object').map((r) => {
+      const type = r.type === 'out' ? 'out' : 'in';
+      let amt = Math.abs(Number(r.amount));
+      if (!isFinite(amt)) amt = 0;
+      const date = parseDate(r.date) ? String(r.date) : dateFromAt(r.at);
+      return {
+        id: String(r.id || uid()),
+        type: type,
+        amount: round2(amt),
+        note: String(r.note || '').slice(0, 40),
+        category: String(r.category || (type === 'out' ? '调整' : '其他')).slice(0, 20),
+        goalId: goalIds.has(r.goalId) ? r.goalId : fallbackGoal,
+        date: date,
+        at: Number(r.at) || (Date.parse(date + 'T12:00:00') || Date.now())
+      };
+    });
+
+    if (!st.goals.some((g) => g.id === st.activeGoalId && !g.archived)) {
+      const pick = st.goals.find((g) => !g.archived) || st.goals[0];
+      st.activeGoalId = pick ? pick.id : '';
+    }
+
+    st.settings = (st.settings && typeof st.settings === 'object') ? st.settings : {};
+    const quick = Array.isArray(st.settings.quick)
+      ? st.settings.quick.map((n) => round2(n)).filter((n) => isFinite(n) && n > 0).slice(0, 6)
+      : [];
+    st.settings.quick = quick.length ? quick : [10, 50, 100, 500];
+    st.settings.autoRecordChallenge = st.settings.autoRecordChallenge !== false;
+
+    st.challenges = (st.challenges && typeof st.challenges === 'object') ? st.challenges : {};
+    const c = st.challenges;
+    if (!c.w52 || typeof c.w52 !== 'object') c.w52 = { done: {} };
+    if (!c.w52.done || typeof c.w52.done !== 'object') c.w52.done = {};
+    if (!c.d365 || typeof c.d365 !== 'object') c.d365 = { done: {}, picks: {}, range: [1, 365] };
+    if (!c.d365.done || typeof c.d365.done !== 'object') c.d365.done = {};
+    if (!c.d365.picks || typeof c.d365.picks !== 'object') c.d365.picks = {};
+    if (!Array.isArray(c.d365.range) || c.d365.range.length !== 2) c.d365.range = [1, 365];
+    c.d365.range = [
+      Math.min(365, Math.max(1, Math.round(Number(c.d365.range[0]) || 1))),
+      Math.min(365, Math.max(1, Math.round(Number(c.d365.range[1]) || 365)))
+    ];
+    if (c.d365.range[0] > c.d365.range[1]) c.d365.range = [c.d365.range[1], c.d365.range[0]];
+
+    st.version = 2;
+    st.meta = (st.meta && typeof st.meta === 'object') ? st.meta : {};
+    st.meta.createdAt = Number(st.meta.createdAt) || Date.now();
+    return st;
+  }
+
+  // v1 → v2：v1 的 goal 与 records 原样搬过来，v1 的键不动，留作退路
+  function migrateV1(v1) {
+    const st = defaultState();
+    const g = (v1 && v1.goal && typeof v1.goal === 'object') ? v1.goal : {};
+    const id = uid();
+    st.goals = [{
+      id: id,
+      name: String(g.name || '我的存钱目标').slice(0, 30),
+      emoji: '🌱',
+      target: Math.max(0, round2(Number(g.target) || 10000)) || 10000,
+      deadline: parseDate(g.deadline) ? String(g.deadline) : '',
+      initial: Math.max(0, round2(Number(g.initial) || 0)),
+      createdAt: Date.now(),
+      archived: false
+    }];
+    st.activeGoalId = id;
+    const recs = (v1 && Array.isArray(v1.records)) ? v1.records : [];
+    st.records = recs.filter((r) => r && typeof r === 'object').map((r) => {
+      let amt = Math.abs(Number(r.amount));
+      if (!isFinite(amt)) amt = 0;
+      const at = Number(r.at) || Date.now();
+      return {
+        id: String(r.id || uid()),
+        type: 'in',
+        amount: round2(amt),
+        note: String(r.note || '').slice(0, 40),
+        category: '其他',
+        goalId: id,
+        date: parseDate(r.date) ? String(r.date) : dateFromAt(at),
+        at: at
+      };
+    });
+    st.meta = { createdAt: Date.now(), migratedFromV1: true, migratedAt: new Date().toISOString() };
+    return normalizeState(st);
+  }
+
+  function loadState() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) {}
+    let corrupt = false;
+    if (raw) {
+      try {
+        const s = JSON.parse(raw);
+        if (s && typeof s === 'object') return { state: normalizeState(s), migrated: false, firstRun: false };
+        corrupt = true;
+      } catch (e) {
+        corrupt = true;
+      }
+      if (corrupt) {
+        // 数据坏掉时留一份原文，再往下找 v1 / 默认值，绝不静默丢掉
+        try { localStorage.setItem(KEY + '-corrupt', raw); } catch (e2) {}
+      }
+    }
+    let v1 = null;
+    try { v1 = JSON.parse(localStorage.getItem(V1KEY) || 'null'); } catch (e) {}
+    if (v1 && typeof v1 === 'object' && (v1.goal || Array.isArray(v1.records))) {
+      return { state: migrateV1(v1), migrated: true, firstRun: false };
+    }
+    return { state: defaultState(), migrated: false, firstRun: !raw };
+  }
+
+  const boot = loadState();
+  let state = boot.state;
+  let migratedToast = boot.migrated;
+  // 只有首次安装、从 v1 迁移时才立刻落盘；已有 v2 数据（哪怕解析失败）不覆盖
+  if (boot.migrated || boot.firstRun) save();
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  const toast = (msg) => {
-    const t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => t.classList.remove('show'), 1600);
-  };
-
-  function savedTotal() {
-    return state.records.reduce((s, r) => s + Number(r.amount || 0), 0) + Number(state.goal.initial || 0);
+  function findGoal(id) { return state.goals.find((g) => g.id === id) || null; }
+  function activeGoals() { return state.goals.filter((g) => !g.archived); }
+  function archivedGoals() { return state.goals.filter((g) => g.archived); }
+  function currentGoal() {
+    const g = findGoal(state.activeGoalId);
+    if (g && !g.archived) return g;
+    return activeGoals()[0] || null;
   }
-
-  function render() {
-    const g = state.goal;
-    const saved = savedTotal();
-    const target = Number(g.target) || 0;
-    const pct = target > 0 ? Math.min(100, Math.max(0, (saved / target) * 100)) : 0;
-
-    $('goalName').textContent = g.name || '我的存钱目标';
-    $('savedAmt').textContent = fmt(saved);
-    $('targetAmt').textContent = fmt(target);
-    $('pct').textContent = target > 0 ? '已完成 ' + Math.round(pct) + '%' : '';
-    $('barFill').style.width = pct + '%';
-
-    const remaining = Math.max(0, target - saved);
-    const left = g.deadline ? daysBetween(todayStr(), g.deadline) : null;
-    let meta = '';
-    if (target === 0) {
-      meta = '先点「改目标」设一个目标金额吧。';
-    } else if (remaining <= 0) {
-      meta = '目标达成啦，考虑加个新目标？';
-    } else if (left === null) {
-      meta = '还差 <b>' + fmt(remaining) + '</b>';
-    } else if (left > 0) {
-      const perDay = remaining / left;
-      meta = '还剩 <b>' + left + '</b> 天 · 还差 <b>' + fmt(remaining) + '</b> · 平均每天存 <b>' + fmt(perDay) + '</b>';
-    } else {
-      meta = '已过目标日期，还差 <b>' + fmt(remaining) + '</b>，可以把日期往后调一调。';
+  function goalName(id) { const g = findGoal(id); return g ? g.name : '未关联目标'; }
+  function savedOf(st, g) {
+    if (!g) return 0;
+    let s = Number(g.initial) || 0;
+    for (const r of st.records) {
+      if (r.goalId !== g.id) continue;
+      s += r.type === 'out' ? -r.amount : r.amount;
     }
-    $('goalMeta').innerHTML = meta;
+    return round2(s);
+  }
+  function goalSaved(g) { return savedOf(state, g); }
+  function totalNet() {
+    let s = 0;
+    for (const r of state.records) s += r.type === 'out' ? -r.amount : r.amount;
+    return round2(s);
+  }
+  function monthNetNow() {
+    const k = todayStr().slice(0, 7);
+    let s = 0;
+    for (const r of state.records) {
+      if ((r.date || '').slice(0, 7) !== k) continue;
+      s += r.type === 'out' ? -r.amount : r.amount;
+    }
+    return round2(s);
+  }
 
-    // 记录列表
-    const ul = $('records');
-    ul.innerHTML = '';
-    const sorted = state.records.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
-    $('emptyTip').style.display = sorted.length ? 'none' : 'block';
-    sorted.forEach((r) => {
-      const li = document.createElement('li');
-      const amt = document.createElement('span');
-      amt.className = 'amt';
-      amt.textContent = '+' + fmt(Number(r.amount));
-      const note = document.createElement('span');
-      note.className = 'note';
-      note.textContent = r.note || '';
-      const date = document.createElement('span');
-      date.className = 'date';
-      date.textContent = r.date || '';
-      const del = document.createElement('button');
-      del.className = 'del';
-      del.textContent = '×';
-      del.title = '删除';
-      del.addEventListener('click', () => {
-        state.records = state.records.filter((x) => x.id !== r.id);
-        save(); render();
+  /* ============================================================
+     界面状态
+     ============================================================ */
+  let tab = 'home';
+  let ledgerFilter = { q: '', type: 'all', goal: 'all' };
+  let draft = { type: 'in', amount: '', category: '工资结余', date: todayStr(), note: '', goalId: state.activeGoalId };
+
+  function resetDraft() {
+    draft.amount = '';
+    draft.note = '';
+    draft.date = todayStr();
+    draft.goalId = state.activeGoalId;
+    if (catsFor(draft.type).indexOf(draft.category) < 0) draft.category = catsFor(draft.type)[0];
+  }
+
+  /* ============================================================
+     Toast / 弹窗 / 庆祝
+     ============================================================ */
+  let toastTimer = null;
+  function toast(msg, opts) {
+    opts = opts || {};
+    const box = $('#toast'), txt = $('#toastMsg'), btn = $('#toastAction');
+    txt.textContent = msg;
+    if (opts.actionLabel) {
+      btn.hidden = false;
+      btn.textContent = opts.actionLabel;
+      btn.onclick = function () {
+        hideToast();
+        if (opts.onAction) opts.onAction();
+      };
+    } else {
+      btn.hidden = true;
+      btn.onclick = null;
+    }
+    box.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, opts.ms || 1800);
+  }
+  function hideToast() {
+    $('#toast').classList.remove('show');
+  }
+
+  function openModal(cfg) {
+    const root = $('#modalRoot');
+    const actions = cfg.actions || [];
+    root.innerHTML =
+      '<div class="modal-back" id="modalBack">' +
+        '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(cfg.title || '') + '">' +
+          '<div class="sheet-head"><h3>' + esc(cfg.title || '') + '</h3>' +
+          '<button class="sheet-x" id="modalX" type="button" aria-label="关闭">✕</button></div>' +
+          '<div class="sheet-body">' + (cfg.body || '') + '</div>' +
+          (actions.length
+            ? '<div class="sheet-actions">' + actions.map(function (a, i) {
+                return '<button type="button" class="mbtn ' + (a.cls || 'ghost') + '" data-mi="' + i + '">' + esc(a.label) + '</button>';
+              }).join('') + '</div>'
+            : '') +
+        '</div>' +
+      '</div>';
+    const back = $('#modalBack');
+    back.addEventListener('click', function (e) { if (e.target === back) closeModal(); });
+    $('#modalX').addEventListener('click', closeModal);
+    $$('[data-mi]', root).forEach(function (b) {
+      b.addEventListener('click', function () {
+        const a = actions[Number(b.getAttribute('data-mi'))];
+        if (a && typeof a.onClick === 'function') a.onClick();
       });
-      li.appendChild(amt);
-      li.appendChild(note);
-      li.appendChild(date);
-      li.appendChild(del);
-      ul.appendChild(li);
     });
+    document.body.classList.add('locked');
+    if (cfg.onMount) cfg.onMount(root);
+  }
+  function closeModal() {
+    $('#modalRoot').innerHTML = '';
+    document.body.classList.remove('locked');
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  function celebrate(name) {
+    const colors = ['#7ef0b6', '#2ed58a', '#ffd166', '#ffb56b', '#8fd3ff', '#eaf6f0'];
+    const layer = document.createElement('div');
+    layer.className = 'confetti';
+    let html = '';
+    for (let i = 0; i < 30; i++) {
+      html += '<i style="--x:' + (Math.random() * 100).toFixed(1) + 'vw;--c:' +
+        colors[i % colors.length] +
+        ';--r:' + Math.round(Math.random() * 360) + 'deg;--t:' + (1.3 + Math.random() * 1.1).toFixed(2) +
+        's;--delay:' + (Math.random() * 0.25).toFixed(2) + 's"></i>';
+    }
+    layer.innerHTML = html;
+    document.body.appendChild(layer);
+    setTimeout(function () { layer.remove(); }, 2600);
+    toast('🎉 「' + name + '」达成啦');
   }
 
-  // 添加记录
-  function addRecord(amount, note) {
-    const n = Number(amount);
-    if (!isFinite(n) || n <= 0) { toast('请输入大于 0 的金额'); return; }
-    state.records.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      amount: Math.round(n * 100) / 100,
-      note: (note || '').trim(),
-      date: todayStr(),
-      at: Date.now()
-    });
-    save(); render();
-    $('amt').value = '';
-    $('note').value = '';
-    toast('已存入 ' + fmt(n));
+  /* ============================================================
+     渲染：总览
+     ============================================================ */
+  function streakDays() {
+    const set = new Set();
+    state.records.forEach(function (r) { if (r.type === 'in') set.add(r.date); });
+    const d = new Date();
+    if (!set.has(todayStr(d))) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (set.has(todayStr(d)) && n < 3650) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
   }
 
-  $('addBtn').addEventListener('click', () => addRecord($('amt').value, $('note').value));
-  $('amt').addEventListener('keydown', (e) => { if (e.key === 'Enter') addRecord($('amt').value, $('note').value); });
+  function etaFor(g) {
+    if (!g) return '—';
+    const target = Number(g.target) || 0;
+    const saved = goalSaved(g);
+    if (target > 0 && saved >= target) return '已达成';
+    if (target <= 0) return '—';
+    const rem = target - saved;
+    const since = Date.now() - 30 * 86400000;
+    let net = 0;
+    for (const r of state.records) {
+      if (r.goalId !== g.id) continue;
+      if ((r.at || 0) >= since) net += r.type === 'out' ? -r.amount : r.amount;
+    }
+    const perDay = net / 30;
+    if (perDay <= 0.01) return '—';
+    const days = Math.ceil(rem / perDay);
+    if (days > 3650) return '—';
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate());
+  }
 
-  document.querySelectorAll('.quick button').forEach((b) => {
-    b.addEventListener('click', () => { $('amt').value = b.dataset.amt; $('amt').focus(); });
-  });
+  function goalCard(g) {
+    const saved = goalSaved(g);
+    const target = Number(g.target) || 0;
+    const pct = target > 0 ? Math.max(0, Math.min(100, (saved / target) * 100)) : 0;
+    const rem = Math.max(0, target - saved);
+    const left = g.deadline ? daysBetween(todayStr(), g.deadline) : null;
+    let perDay = '—', perWeek = '—', perMonth = '—';
+    if (rem > 0 && left !== null && left > 0) {
+      perDay = fmt(rem / left);
+      perWeek = fmt((rem / left) * 7);
+      perMonth = fmt((rem / left) * 30.44);
+    }
+    let deadlineText;
+    if (g.deadline) {
+      const d = g.deadline;
+      const ds = d.slice(0, 4) + '/' + d.slice(5, 7) + '/' + d.slice(8, 10);
+      if (left === null) deadlineText = '目标 ' + ds;
+      else if (left > 0) deadlineText = '目标 ' + ds + ' · 还剩 ' + left + ' 天';
+      else if (left === 0) deadlineText = '目标日期就是今天';
+      else deadlineText = '目标 ' + ds + ' · 已过期 ' + Math.abs(left) + ' 天';
+    } else {
+      deadlineText = '还没设目标日期';
+    }
+    const done = target > 0 && rem <= 0;
+    return '' +
+      '<section class="card goal-card">' +
+        '<div class="goal-head">' +
+          '<div class="goal-emoji">' + esc(g.emoji || '🌱') + '</div>' +
+          '<div class="goal-title">' +
+            '<div class="goal-name">' + esc(g.name) + '</div>' +
+            '<div class="goal-sub">' + deadlineText + '</div>' +
+          '</div>' +
+          '<button class="icon-btn" data-action="edit-goal" data-id="' + g.id + '" aria-label="编辑目标">编辑</button>' +
+        '</div>' +
+        '<div class="goal-figure">' +
+          '<span class="num">' + fmt(saved) + '</span>' +
+          '<span class="of">/ ' + fmt(target) + '</span>' +
+          '<span class="pct num">' + (target > 0 ? Math.round(pct) + '%' : '') + '</span>' +
+        '</div>' +
+        '<div class="bar"><i style="width:' + pct.toFixed(2) + '%"></i></div>' +
+        '<div class="goal-remain">' +
+          (target > 0
+            ? (done ? '<b class="ok">已达成 🎉 可以去「我的」新建下一个目标</b>' : '还差 <b class="num">' + fmt(rem) + '</b>')
+            : '点右上角「编辑」设一个目标金额') +
+        '</div>' +
+        '<div class="pace">' +
+          '<div class="pace-item"><b class="num">' + perDay + '</b><span>每天</span></div>' +
+          '<div class="pace-item"><b class="num">' + perWeek + '</b><span>每周</span></div>' +
+          '<div class="pace-item"><b class="num">' + perMonth + '</b><span>每月</span></div>' +
+          '<div class="pace-item wide"><b class="num">' + etaFor(g) + '</b><span>按最近 30 天节奏预计达成</span></div>' +
+        '</div>' +
+      '</section>';
+  }
 
-  // 目标表单
-  const goalForm = $('goalForm');
-  $('editGoalBtn').addEventListener('click', () => {
-    $('gName').value = state.goal.name || '';
-    $('gTarget').value = state.goal.target || '';
-    $('gDeadline').value = state.goal.deadline || '';
-    $('gInitial').value = state.goal.initial || 0;
-    goalForm.classList.toggle('open');
-  });
-  $('cancelGoal').addEventListener('click', () => goalForm.classList.remove('open'));
-  $('saveGoal').addEventListener('click', () => {
-    const target = Number($('gTarget').value);
-    if (!isFinite(target) || target <= 0) { toast('目标金额要大于 0'); return; }
-    state.goal.name = ($('gName').value || '').trim() || '我的存钱目标';
-    state.goal.target = target;
-    state.goal.deadline = $('gDeadline').value || '';
-    state.goal.initial = Math.max(0, Number($('gInitial').value) || 0);
-    save(); render();
-    goalForm.classList.remove('open');
-    toast('目标已更新');
-  });
+  function emptyGoalCard() {
+    return '' +
+      '<section class="card empty-goal">' +
+        '<div class="eg-emoji">🌱</div>' +
+        '<h2>还没有目标</h2>' +
+        '<p class="lead">设一个金额和日期，我帮你算每天要存多少。</p>' +
+        '<button class="primary" data-action="new-goal" type="button">新建目标</button>' +
+      '</section>';
+  }
 
-  // 标签切换
-  document.querySelectorAll('.tabs button').forEach((b) => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('.tabs button').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
-      $('tab-home').hidden = b.dataset.tab !== 'home';
-      $('tab-tips').hidden = b.dataset.tab !== 'tips';
+  function recordForm() {
+    const goals = activeGoals();
+    const cats = catsFor(draft.type);
+    const amt = round2(Number(draft.amount));
+    const label = (draft.type === 'in' ? '存入' : '取出') + (isFinite(amt) && amt > 0 ? ' ' + fmt(amt) : '');
+    return '' +
+      '<div id="recordForm">' +
+        '<div class="seg" role="group" aria-label="存入或取出">' +
+          '<button type="button" class="' + (draft.type === 'in' ? 'on' : '') + '" data-action="set-type" data-type="in" aria-pressed="' + (draft.type === 'in') + '">存入</button>' +
+          '<button type="button" class="' + (draft.type === 'out' ? 'on out' : '') + '" data-action="set-type" data-type="out" aria-pressed="' + (draft.type === 'out') + '">取出</button>' +
+        '</div>' +
+        '<div class="amount-row">' +
+          '<span class="cur">¥</span>' +
+          '<input id="amtInput" class="amt-input num" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="' + (draft.amount === '' ? '' : esc(draft.amount)) + '" aria-label="金额" enterkeyhint="done">' +
+        '</div>' +
+        '<div class="quick-row">' +
+          state.settings.quick.map(function (v) {
+            return '<button type="button" class="chip ' + (String(v) === String(draft.amount) ? 'on' : '') + '" data-action="quick-amount" data-amt="' + v + '">¥' + v + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="field-label">分类</div>' +
+        '<div class="tag-row">' +
+          cats.map(function (c) {
+            return '<button type="button" class="tag ' + (draft.type === 'out' ? 'out' : '') + ' ' + (draft.category === c ? 'on' : '') + '" data-action="set-cat" data-cat="' + esc(c) + '" aria-pressed="' + (draft.category === c) + '">' + esc(c) + '</button>';
+          }).join('') +
+        '</div>' +
+        (goals.length > 1
+          ? '<label class="field" style="margin-bottom:12px"><span>记到哪个目标</span><select id="recordGoal">' +
+              goals.map(function (g) {
+                return '<option value="' + g.id + '"' + (g.id === (draft.goalId || state.activeGoalId) ? ' selected' : '') + '>' + esc(g.emoji || '🌱') + ' ' + esc(g.name) + '</option>';
+              }).join('') + '</select></label>'
+          : '') +
+        '<div class="two-col">' +
+          '<label class="field"><span>日期（可补记）</span><input id="dateInput" type="date" value="' + esc(draft.date) + '" max="' + todayStr() + '"></label>' +
+          '<label class="field"><span>备注</span><input id="noteInput" type="text" maxlength="30" placeholder="可不填" value="' + esc(draft.note) + '"></label>' +
+        '</div>' +
+        '<button type="button" class="primary ' + (draft.type === 'out' ? 'out' : '') + '" id="submitBtn" data-action="submit-record">' + label + '</button>' +
+      '</div>';
+  }
+
+  function recRow(r) {
+    const out = r.type === 'out';
+    const title = (r.note && r.note.trim()) ? r.note : r.category;
+    return '' +
+      '<button type="button" class="rec" data-action="edit-record" data-id="' + r.id + '">' +
+        '<span class="rec-ico ' + (out ? 'out' : 'in') + '">' + (out ? '−' : '＋') + '</span>' +
+        '<span class="rec-main">' +
+          '<span class="rec-title">' + esc(title) + '</span>' +
+          '<span class="rec-meta">' + mdLabel(r.date) + ' · ' + esc(r.category) + ' · ' + esc(goalName(r.goalId)) + '</span>' +
+        '</span>' +
+        '<span class="rec-amt num ' + (out ? 'out' : 'in') + '">' + (out ? '−' : '+') + fmt(r.amount) + '</span>' +
+      '</button>';
+  }
+
+  function ledgerHtml() {
+    let recs = state.records.slice();
+    if (ledgerFilter.type !== 'all') recs = recs.filter(function (r) { return r.type === ledgerFilter.type; });
+    if (ledgerFilter.goal !== 'all') recs = recs.filter(function (r) { return r.goalId === ledgerFilter.goal; });
+    const q = String(ledgerFilter.q || '').trim().toLowerCase();
+    if (q) {
+      recs = recs.filter(function (r) {
+        return (r.note || '').toLowerCase().indexOf(q) >= 0 ||
+          (r.category || '').toLowerCase().indexOf(q) >= 0 ||
+          goalName(r.goalId).toLowerCase().indexOf(q) >= 0;
+      });
+    }
+    recs.sort(function (a, b) {
+      return (b.date || '').localeCompare(a.date || '') || ((b.at || 0) - (a.at || 0));
     });
-  });
+    if (!recs.length) {
+      return '<div class="empty"><span>🪙</span><p>' +
+        (state.records.length ? '没有符合条件的记录' : '还没有记录，记下第一笔吧') +
+        '</p></div>';
+    }
+    const groups = new Map();
+    recs.forEach(function (r) {
+      const k = (r.date || '').slice(0, 7) || '未知';
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    });
+    let html = '';
+    groups.forEach(function (list, k) {
+      const net = list.reduce(function (s, r) { return s + (r.type === 'out' ? -r.amount : r.amount); }, 0);
+      const label = /^\d{4}-\d{2}$/.test(k) ? k.slice(0, 4) + '年' + Number(k.slice(5, 7)) + '月' : '未标日期';
+      html += '<div class="month-head"><span>' + label + '</span><span class="num ' + (net < 0 ? 'out' : '') + '">' +
+        (net < 0 ? '净取出 ' : '净存入 ') + fmt(Math.abs(net)) + '</span></div>';
+      html += '<div class="rec-list">' + list.map(recRow).join('') + '</div>';
+    });
+    return html;
+  }
 
-  // 每日一句
-  const tips = [
+  function ledgerCard() {
+    const goals = state.goals.slice().sort(function (a, b) { return (a.archived ? 1 : 0) - (b.archived ? 1 : 0); });
+    return '' +
+      '<div class="card-head"><h2>流水</h2><button type="button" class="link" data-action="goto-stats">统计 ›</button></div>' +
+      '<div class="search-row">' +
+        '<input id="searchInput" type="search" placeholder="搜备注、分类或目标" value="' + esc(ledgerFilter.q) + '" aria-label="搜索流水">' +
+        '<select id="goalFilter" aria-label="按目标筛选">' +
+          '<option value="all"' + (ledgerFilter.goal === 'all' ? ' selected' : '') + '>全部目标</option>' +
+          goals.map(function (g) {
+            return '<option value="' + g.id + '"' + (ledgerFilter.goal === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+          }).join('') +
+        '</select>' +
+      '</div>' +
+      '<div class="filter-row" id="filterRow">' +
+        ['all', 'in', 'out'].map(function (t) {
+          const label = t === 'all' ? '全部' : (t === 'in' ? '存入' : '取出');
+          return '<button type="button" class="fchip ' + (ledgerFilter.type === t ? 'on' : '') + '" data-action="filter-type" data-type="' + t + '">' + label + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div id="ledgerList">' + ledgerHtml() + '</div>';
+  }
+
+  function viewHome() {
+    const goals = activeGoals();
+    const g = currentGoal();
+    const total = goals.reduce(function (s, x) { return s + goalSaved(x); }, 0);
+    const targetTotal = goals.reduce(function (s, x) { return s + (Number(x.target) || 0); }, 0);
+    const mn = monthNetNow();
+    const streak = streakDays();
+    const chips = goals.length > 1
+      ? '<div class="goal-chips">' + goals.map(function (x) {
+          return '<button type="button" class="gchip ' + (g && x.id === g.id ? 'on' : '') + '" data-action="switch-goal" data-id="' + x.id + '"><span>' + esc(x.emoji || '🌱') + '</span>' + esc(x.name) + '</button>';
+        }).join('') + '<button type="button" class="gchip add" data-action="new-goal">＋ 新目标</button></div>'
+      : '';
+    return '' +
+      '<div class="home-grid">' +
+        '<div class="col">' +
+          '<section class="card hero">' +
+            '<div class="label">全部目标加起来</div>' +
+            '<div class="total num">' + fmt(total) + '</div>' +
+            '<div class="hero-foot">' +
+              '<span class="hero-chip ' + (mn < 0 ? 'down' : '') + '">本月 ' + (mn < 0 ? '−' : '+') + fmt(Math.abs(mn)) + '</span>' +
+              (streak > 0 ? '<span class="streak-pill">🔥 连续 ' + streak + ' 天</span>' : '<span class="sub">' + goals.length + ' 个目标 · 目标合计 ' + fmt(targetTotal) + '</span>') +
+            '</div>' +
+          '</section>' +
+          chips +
+          (g ? goalCard(g) : emptyGoalCard()) +
+          '<section class="card">' +
+            '<div class="card-head"><h2>' + (draft.type === 'in' ? '记一笔存入' : '记一笔取出') + '</h2><span class="muted" style="font-size:11px">' + monthLabelNow() + '</span></div>' +
+            recordForm() +
+          '</section>' +
+        '</div>' +
+        '<div class="col">' +
+          '<section class="card" id="ledgerCard">' + ledgerCard() + '</section>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ============================================================
+     渲染：统计
+     ============================================================ */
+  function lastMonths(n) {
+    const out = [];
+    const now = new Date();
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      out.push({ key: d.getFullYear() + '-' + pad2(d.getMonth() + 1), label: (d.getMonth() + 1) + '月' });
+    }
+    return out;
+  }
+  function monthlyTotals() {
+    const map = {};
+    state.records.forEach(function (r) {
+      const k = (r.date || '').slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(k)) return;
+      if (!map[k]) map[k] = { dep: 0, out: 0 };
+      if (r.type === 'out') map[k].out += r.amount;
+      else map[k].dep += r.amount;
+    });
+    return map;
+  }
+
+  function svgBarChart() {
+    const months = lastMonths(6);
+    const map = monthlyTotals();
+    const data = months.map(function (m) {
+      const v = map[m.key] || { dep: 0, out: 0 };
+      return { label: m.label, dep: round2(v.dep), net: round2(v.dep - v.out) };
+    });
+    const has = data.some(function (d) { return d.dep > 0 || d.net !== 0; });
+    if (!has) return '<div class="chart-empty">记下第一笔，这里就会长出柱子。</div>';
+
+    const W = 360, H = 172, padL = 32, padR = 8, padT = 16, padB = 26;
+    const innerW = W - padL - padR, innerH = H - padT - padB;
+    let maxV = 0, minV = 0;
+    data.forEach(function (d) { maxV = Math.max(maxV, d.dep, d.net); minV = Math.min(minV, d.net); });
+    if (maxV === minV) maxV = minV + 1;
+    const range = maxV - minV;
+    const yOf = function (v) { return padT + innerH * ((maxV - v) / range); };
+    const y0 = yOf(0);
+    const groupW = innerW / data.length;
+    const barW = Math.min(12, groupW * 0.26);
+
+    function rect(v, x, fill) {
+      if (!v) return '';
+      const y = yOf(v);
+      const h = Math.abs(y0 - y);
+      return '<rect x="' + x.toFixed(1) + '" y="' + Math.min(y, y0).toFixed(1) + '" width="' + barW.toFixed(1) +
+        '" height="' + Math.max(h, 1.2).toFixed(1) + '" rx="3" fill="url(#' + fill + ')"/>';
+    }
+
+    let bars = '';
+    data.forEach(function (d, i) {
+      const cx = padL + groupW * (i + 0.5);
+      bars += rect(d.dep, cx - barW - 2, 'gDep');
+      bars += rect(d.net, cx + 2, 'gNet');
+      bars += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + d.label + '</text>';
+    });
+    const defs = '<defs>' +
+      '<linearGradient id="gDep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0b6"/><stop offset="1" stop-color="#2ed58a"/></linearGradient>' +
+      '<linearGradient id="gNet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#e0a83a"/></linearGradient>' +
+      '</defs>';
+    const grid = '<line x1="' + padL + '" y1="' + y0.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y0.toFixed(1) + '" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 4"/>' +
+      '<text x="' + (padL - 6) + '" y="' + (yOf(maxV) + 4).toFixed(1) + '" text-anchor="end">' + shortNum(maxV) + '</text>' +
+      '<text x="' + (padL - 6) + '" y="' + (y0 + 4).toFixed(1) + '" text-anchor="end">0</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="近六个月存入与净存入柱状图">' + defs + grid + bars + '</svg>';
+  }
+
+  function svgCumulative() {
+    const recs = state.records.slice().sort(function (a, b) {
+      return (a.date || '').localeCompare(b.date || '') || ((a.at || 0) - (b.at || 0));
+    });
+    if (!recs.length) return '<div class="chart-empty">还没有数据。</div>';
+    let cum = 0;
+    const all = recs.map(function (r) {
+      cum += r.type === 'out' ? -r.amount : r.amount;
+      return { d: r.date, c: round2(cum) };
+    });
+    let pts = all;
+    if (all.length > 70) {
+      const step = Math.ceil(all.length / 70);
+      pts = all.filter(function (_, i) { return i % step === 0 || i === all.length - 1; });
+    }
+    const W = 360, H = 150, padL = 10, padR = 14, padT = 18, padB = 22;
+    const innerW = W - padL - padR, innerH = H - padT - padB;
+    let max = 0, min = 0;
+    pts.forEach(function (p) { max = Math.max(max, p.c); min = Math.min(min, p.c); });
+    if (max === min) max = min + 1;
+    const range = max - min;
+    const yOf = function (v) { return padT + innerH * ((max - v) / range); };
+    const xOf = function (i) { return padL + (pts.length === 1 ? innerW / 2 : innerW * i / (pts.length - 1)); };
+    let line = '';
+    pts.forEach(function (p, i) { line += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ' ' + yOf(p.c).toFixed(1) + ' '; });
+    let area = '';
+    if (min >= 0) {
+      area = 'M' + xOf(0).toFixed(1) + ' ' + yOf(pts[0].c).toFixed(1) + ' ' +
+        pts.map(function (p, i) { return 'L' + xOf(i).toFixed(1) + ' ' + yOf(p.c).toFixed(1); }).join(' ') +
+        ' L' + xOf(pts.length - 1).toFixed(1) + ' ' + (H - padB) +
+        ' L' + xOf(0).toFixed(1) + ' ' + (H - padB) + ' Z';
+    }
+    const last = pts[pts.length - 1];
+    const dot = '<circle cx="' + xOf(pts.length - 1).toFixed(1) + '" cy="' + yOf(last.c).toFixed(1) + '" r="3.2" fill="#7ef0b6" stroke="#0d241c" stroke-width="1.5"/>';
+    const maxLabel = '<text x="' + padL + '" y="' + (yOf(max) + 3).toFixed(1) + '">' + shortNum(max) + '</text>';
+    const dateLabels = '<text x="' + padL + '" y="' + (H - 6) + '">' + shortDate(pts[0].d) + '</text>' +
+      '<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end">' + shortDate(last.d) + '</text>';
+    const defs = '<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#7ef0b6" stop-opacity=".34"/><stop offset="1" stop-color="#7ef0b6" stop-opacity="0"/>' +
+      '</linearGradient></defs>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="累计存钱曲线">' + defs +
+      (area ? '<path d="' + area + '" fill="url(#gArea)"/>' : '') +
+      '<path d="' + line + '" fill="none" stroke="#7ef0b6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dot + maxLabel + dateLabels + '</svg>';
+  }
+
+  function categoryBreakdown() {
+    const map = {};
+    let total = 0, outTotal = 0;
+    state.records.forEach(function (r) {
+      if (r.type === 'out') { outTotal += r.amount; return; }
+      const c = r.category || '其他';
+      map[c] = (map[c] || 0) + r.amount;
+      total += r.amount;
+    });
+    const rows = Object.keys(map).map(function (k) { return [k, round2(map[k])]; }).sort(function (a, b) { return b[1] - a[1]; });
+    if (!rows.length) return '<div class="chart-empty">还没有存入记录。</div>';
+    const colors = ['linear-gradient(90deg,#2ed58a,#7ef0b6)', 'linear-gradient(90deg,#e0a83a,#ffd166)', 'linear-gradient(90deg,#5aa9e6,#8fd3ff)', 'linear-gradient(90deg,#e08a4a,#ffb56b)', 'linear-gradient(90deg,#9b7cf0,#c9a7ff)', 'linear-gradient(90deg,#7fb98a,#a8e0b0)', 'linear-gradient(90deg,#c86a7a,#ff9f9f)'];
+    let html = '';
+    rows.forEach(function (row, i) {
+      const p = total > 0 ? (row[1] / total) * 100 : 0;
+      html += '<div class="cat-row">' +
+        '<div class="cat-top"><span>' + esc(row[0]) + '</span><em>' + fmt(row[1]) + ' · ' + p.toFixed(p >= 10 ? 0 : 1) + '%</em></div>' +
+        '<div class="track"><i style="width:' + Math.max(p, 0).toFixed(1) + '%;background:' + colors[i % colors.length] + '"></i></div>' +
+        '</div>';
+    });
+    html += '<div class="cat-note">存入合计 ' + fmt(total) + (outTotal > 0 ? ' · 取出合计 ' + fmt(outTotal) : '') + '</div>';
+    return html;
+  }
+
+  function firstRecordDate() {
+    const ds = state.records.map(function (r) { return r.date; }).filter(Boolean).sort();
+    return ds.length ? mdLabel(ds[0]) + '开始' : '—';
+  }
+
+  function viewStats() {
+    const g = currentGoal();
+    const mn = monthNetNow();
+    const weekStart = (function () {
+      const d = new Date();
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const wd = (x.getDay() + 6) % 7;
+      x.setDate(x.getDate() - wd);
+      return todayStr(x);
+    })();
+    const week = state.records.filter(function (r) { return r.type === 'in' && r.date >= weekStart; })
+      .reduce(function (s, r) { return s + r.amount; }, 0);
+    const streak = streakDays();
+    return '' +
+      '<section class="stat-grid">' +
+        '<div class="stat"><span>本月净存入</span><b class="num">' + fmt(mn) + '</b><em>' + monthLabelNow() + '</em></div>' +
+        '<div class="stat"><span>本周存入</span><b class="num">' + fmt(week) + '</b><em>从周一起算</em></div>' +
+        '<div class="stat"><span>连续存钱天数</span><b class="num">' + streak + ' 天</b><em>' + (streak > 1 ? '节奏很稳' : (streak === 1 ? '今天已打卡' : '今天存一笔就算开始')) + '</em></div>' +
+        '<div class="stat"><span>累计记录</span><b class="num">' + state.records.length + ' 笔</b><em>' + firstRecordDate() + '</em></div>' +
+        '<div class="stat wide"><span>当前目标预计达成</span><b class="num">' + etaFor(g) + '</b><em>' + (g ? esc(g.name) + ' · 按最近 30 天净存入速度' : '还没有目标') + '</em></div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>近 6 个月</h2><div class="legend"><i class="lg-in"></i>存入<i class="lg-net"></i>净存入</div></div>' +
+        svgBarChart() +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>累计存钱曲线</h2><span class="muted num" style="font-size:13px">' + fmt(totalNet()) + '</span></div>' +
+        svgCumulative() +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>钱从哪来</h2><span class="muted" style="font-size:11px">分类构成</span></div>' +
+        categoryBreakdown() +
+      '</section>';
+  }
+
+  /* ============================================================
+     渲染：挑战
+     ============================================================ */
+  function challengeState() {
+    if (!state.challenges || typeof state.challenges !== 'object') {
+      state.challenges = { w52: { done: {} }, d365: { done: {}, picks: {}, range: [1, 365] } };
+    }
+    const c = state.challenges;
+    if (!c.w52 || typeof c.w52 !== 'object') c.w52 = { done: {} };
+    if (!c.w52.done || typeof c.w52.done !== 'object') c.w52.done = {};
+    if (!c.d365 || typeof c.d365 !== 'object') c.d365 = { done: {}, picks: {}, range: [1, 365] };
+    if (!c.d365.done || typeof c.d365.done !== 'object') c.d365.done = {};
+    if (!c.d365.picks || typeof c.d365.picks !== 'object') c.d365.picks = {};
+    if (!Array.isArray(c.d365.range) || c.d365.range.length !== 2) c.d365.range = [1, 365];
+    return c;
+  }
+
+  const METHODS = [
+    { t: '先存后花', d: '工资一到账，先把 <em>10%</em> 转进存钱账户，剩下的再花。先付给自己。' },
+    { t: '50 / 30 / 20', d: '收入的 50% 给必需，30% 给想要，<em>20%</em> 存起来。' },
+    { t: '24 小时冷静期', d: '想买超过 <em>¥300</em> 的东西，先放购物车等一天，还想要再买。' },
+    { t: '零头存起来', d: '每笔消费凑个整，把零头存进去：花了 ¥27，就存 <em>¥3</em>。' }
+  ];
+  const TIPS = [
     '每天一杯奶茶 ¥20，一年就是 ¥7,300——够一趟旅行了。',
     '存钱不是省下剩下的，而是先存再花。',
     '每次想买什么，先问自己：这东西一周后我还会想要吗？',
     '工资到账那天，就是存钱最好的日子。',
     '把小钱存起来，时间会替你变多。',
     '目标写下来，比只在心里想，实现的机会大得多。',
-    '一天存 ¥30，一个月就是 ¥900。'
+    '一天存 ¥30，一个月就是 ¥900，一年就是 ¥10,950。',
+    '记下来才知道钱去哪了，这是存钱的第一步。'
   ];
-  const dayIdx = Math.floor(Date.now() / 86400000) % tips.length;
-  $('dailyTip').textContent = '今日一句：' + tips[dayIdx];
 
-  render();
-})();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  function viewChallenge() {
+    const c = challengeState();
+    const weeksDone = Object.keys(c.w52.done).map(Number).filter(function (n) { return n >= 1 && n <= 52; });
+    const w52total = weeksDone.reduce(function (s, w) { return s + w * 10; }, 0);
+    const d365done = Object.keys(c.d365.done).map(Number).filter(function (n) { return n >= 1 && n <= 365; });
+    const d365total = d365done.reduce(function (s, n) { return s + n; }, 0);
+    const pick = c.d365.picks[todayStr()];
+    const range = c.d365.range;
+    const tip = TIPS[Math.floor(Date.now() / 86400000) % TIPS.length];
+
+    let w52cells = '';
+    for (let w = 1; w <= 52; w++) {
+      const on = c.w52.done[w] != null;
+      w52cells += '<button type="button" class="wk ' + (on ? 'on' : '') + '" data-action="toggle-week" data-w="' + w + '" aria-pressed="' + on + '">' +
+        '<span class="wn">第' + w + '周</span><span class="wa num">¥' + (w * 10) + '</span></button>';
+    }
+    let dcells = '';
+    for (let n = 1; n <= 365; n++) {
+      const on = c.d365.done[n] != null;
+      const isPick = pick === n && !on;
+      dcells += '<button type="button" class="d ' + (on ? 'on' : '') + (isPick ? ' pick' : '') + '" data-action="toggle-365" data-n="' + n + '" aria-label="第 ' + n + ' 天 ¥' + n + '">' + n + '</button>';
+    }
+
+    return '' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>52 周存钱法</h2><button type="button" class="link" data-action="reset-52">重置</button></div>' +
+        '<p class="lead">第 1 周 ¥10，第 2 周 ¥20……每周比上周多存 ¥10。走完一年一共 <b style="color:var(--gold)">¥13,780</b>。</p>' +
+        '<div class="chal-stats">' +
+          '<div><b class="num">' + weeksDone.length + '<i>/52</i></b><span>已完成</span></div>' +
+          '<div><b class="num">' + fmt(w52total) + '</b><span>已存下</span></div>' +
+          '<div><b class="num">' + fmt(13780 - w52total) + '</b><span>还差</span></div>' +
+        '</div>' +
+        '<div class="bar thin"><i class="gold" style="width:' + (weeksDone.length / 52 * 100).toFixed(2) + '%"></i></div>' +
+        '<label class="check"><input type="checkbox" id="autoRec"' + (state.settings.autoRecordChallenge ? ' checked' : '') + '><span>打卡时自动记一笔存入（分类「挑战打卡」），账本和统计会一起更新</span></label>' +
+        '<div class="grid-52">' + w52cells + '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>365 天存钱法</h2><button type="button" class="link" data-action="reset-365">重置</button></div>' +
+        '<p class="lead">每天挑一个还没用过的数字存下，1 到 365 全部走完是 <b style="color:var(--gold)">¥66,795</b>。手头紧的日子挑小数字；打卡和 52 周共用上面的自动记账开关。</p>' +
+        '<div class="pick-row">' +
+          '<div class="pick-box">' + (pick ? '今天抽到 <b class="num">¥' + pick + '</b>' + (c.d365.done[pick] != null ? ' · 已存' : '') : '今天还没抽') + '</div>' +
+          '<button type="button" class="btn-soft" data-action="pick-365">抽一个</button>' +
+        '</div>' +
+        (pick && c.d365.done[pick] == null
+          ? '<button type="button" class="primary" style="margin:2px 0 12px" data-action="toggle-365" data-n="' + pick + '">存下 ¥' + pick + '</button>'
+          : '') +
+        '<div class="range-row"><span>抽取范围</span>' +
+          '<input id="rangeLo" type="number" inputmode="numeric" min="1" max="365" value="' + range[0] + '" aria-label="范围下限">' +
+          '<span>–</span>' +
+          '<input id="rangeHi" type="number" inputmode="numeric" min="1" max="365" value="' + range[1] + '" aria-label="范围上限">' +
+          '<button type="button" class="btn-soft" data-action="apply-range">应用</button>' +
+        '</div>' +
+        '<div class="chal-stats">' +
+          '<div><b class="num">' + d365done.length + '<i>/365</i></b><span>已完成</span></div>' +
+          '<div><b class="num">' + fmt(d365total) + '</b><span>已存下</span></div>' +
+          '<div><b class="num">' + fmt(66795 - d365total) + '</b><span>还差</span></div>' +
+        '</div>' +
+        '<div class="bar thin"><i style="width:' + (d365done.length / 365 * 100).toFixed(2) + '%"></i></div>' +
+        '<div class="grid-365">' + dcells + '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>存钱方法</h2><span class="muted" style="font-size:11px">挑一条先做起来</span></div>' +
+        METHODS.map(function (m) { return '<div class="method"><b>' + m.t + '</b><span>' + m.d + '</span></div>'; }).join('') +
+        '<div class="tip"><b>今日一句</b>：' + tip + '</div>' +
+      '</section>';
+  }
+
+  /* ============================================================
+     渲染：我的
+     ============================================================ */
+  function goalRow(g) {
+    const saved = goalSaved(g);
+    const target = Number(g.target) || 0;
+    const pct = target > 0 ? Math.min(100, Math.max(0, saved / target * 100)) : 0;
+    const active = g.id === state.activeGoalId;
+    return '' +
+      '<div class="goal-row ' + (g.archived ? 'archived' : '') + '">' +
+        '<div class="gr-emoji">' + esc(g.emoji || '🌱') + '</div>' +
+        '<div class="gr-main">' +
+          '<div class="gr-name">' + esc(g.name) + (active ? '<span class="badge">当前</span>' : '') + '</div>' +
+          '<div class="gr-sub num">' + fmt(saved) + ' / ' + fmt(target) + '</div>' +
+          '<div class="gr-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '</div>' +
+        '<div class="gr-actions">' +
+          '<button type="button" class="mini" data-action="edit-goal" data-id="' + g.id + '">编辑</button>' +
+          (g.archived
+            ? '<button type="button" class="mini" data-action="unarchive-goal" data-id="' + g.id + '">恢复</button>'
+            : '<button type="button" class="mini" data-action="archive-goal" data-id="' + g.id + '">归档</button>') +
+          '<button type="button" class="mini" data-action="delete-goal" data-id="' + g.id + '">删除</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function viewMe() {
+    const goals = state.goals.slice().sort(function (a, b) {
+      return (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || (a.createdAt - b.createdAt);
+    });
+    return '' +
+      '<section class="card">' +
+        '<h2>快捷金额</h2>' +
+        '<p class="lead">总览页的四个快捷按钮，换成你最常用的数。</p>' +
+        '<div class="quick-edit">' +
+          state.settings.quick.map(function (v, i) {
+            return '<label class="field"><span>' + (i + 1) + '</span><input class="qedit" data-idx="' + i + '" type="number" inputmode="decimal" min="0" step="1" value="' + v + '" aria-label="快捷金额 ' + (i + 1) + '"></label>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="btn-soft wide" data-action="save-quick">保存快捷金额</button>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>目标管理</h2><span class="muted" style="font-size:11px">' + activeGoals().length + ' 个进行中</span></div>' +
+        '<div class="goal-list">' + (goals.map(goalRow).join('') || '<p class="lead">还没有目标，点下面新建一个。</p>') + '</div>' +
+        '<button type="button" class="btn-soft wide" data-action="new-goal">＋ 新建目标</button>' +
+      '</section>' +
+      '<section class="card">' +
+        '<h2>备份与导出</h2>' +
+        '<p class="lead">数据只存在这台设备里，换手机或清缓存前先导出一份。</p>' +
+        '<div class="btn-stack">' +
+          '<button type="button" class="row-btn" data-action="export-json"><span>导出 JSON 备份</span><em>目标、流水、挑战进度全都在里面</em></button>' +
+          '<button type="button" class="row-btn" data-action="import-json"><span>导入 JSON 备份</span><em>先校验，再让你确认覆盖</em></button>' +
+          '<button type="button" class="row-btn" data-action="export-csv"><span>导出 CSV 表格</span><em>带 BOM，Excel 打开中文不乱码</em></button>' +
+        '</div>' +
+        '<input type="file" id="importFile" accept="application/json,.json" hidden>' +
+      '</section>' +
+      '<section class="card">' +
+        '<h2>数据</h2>' +
+        '<div class="kv"><span>版本</span><b>v2.0</b></div>' +
+        '<div class="kv"><span>存储位置</span><b>本机 localStorage</b></div>' +
+        '<div class="kv"><span>内容</span><b>' + state.records.length + ' 笔记录 · ' + state.goals.length + ' 个目标</b></div>' +
+        '<div class="kv"><span>最早记录</span><b>' + firstRecordDate() + '</b></div>' +
+        '<button type="button" class="row-btn danger" data-action="clear-data"><span>清除所有数据</span><em>需要连续确认两次，清空前会自动留一份本机快照</em></button>' +
+      '</section>' +
+      '<section class="card">' +
+        '<h2>装到主屏幕</h2>' +
+        '<p class="lead">iPhone：用 Safari 打开本页 → 分享 → 添加到主屏幕。电脑：点地址栏右侧的安装图标。装好之后离线也能记。</p>' +
+        '<p class="hint-line">从旧版升级的数据会自动搬过来，旧的存储没有被删掉。</p>' +
+      '</section>';
+  }
+
+  /* ============================================================
+     渲染框架
+     ============================================================ */
+  function render() {
+    $$('[data-tab]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === tab);
+    });
+    const view = $('#view');
+    let html = '';
+    if (tab === 'home') html = viewHome();
+    else if (tab === 'stats') html = viewStats();
+    else if (tab === 'challenge') html = viewChallenge();
+    else html = viewMe();
+    view.innerHTML = html;
+    view.classList.remove('view-enter');
+    void view.offsetWidth;
+    view.classList.add('view-enter');
+    updateSubmitLabel();
+
+    const today = new Date();
+    const wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][today.getDay()];
+    $('#todayLabel').textContent = (today.getMonth() + 1) + '月' + today.getDate() + '日 ' + wd;
+    const goals = activeGoals();
+    $('#topBadge').textContent = goals.length ? goals.length + ' 个目标进行中' : '本机存储';
+  }
+
+  function setTab(t) {
+    if (['home', 'stats', 'challenge', 'me'].indexOf(t) < 0) return;
+    tab = t;
+    render();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function updateSubmitLabel() {
+    const b = $('#submitBtn');
+    if (!b) return;
+    const amt = round2(Number(draft.amount));
+    b.textContent = (draft.type === 'in' ? '存入' : '取出') + (isFinite(amt) && amt > 0 ? ' ' + fmt(amt) : '');
+    b.classList.toggle('out', draft.type === 'out');
+  }
+
+  /* ============================================================
+     记录增删改
+     ============================================================ */
+  function recordAt(date) {
+    if (date === todayStr()) return Date.now();
+    return Date.parse(date + 'T12:00:00') || Date.now();
+  }
+
+  function submitRecord() {
+    const type = draft.type;
+    const amt = round2(Number(draft.amount));
+    if (!isFinite(amt) || amt <= 0) {
+      toast('先填一个金额');
+      const i = $('#amtInput');
+      if (i) i.focus();
+      return;
+    }
+    const g = findGoal(draft.goalId) || currentGoal();
+    if (!g) { toast('先在「我的」里建一个目标'); return; }
+    if (type === 'out') {
+      const have = goalSaved(g);
+      if (amt > have + 0.005) { toast('「' + g.name + '」只存了 ' + fmt(have) + '，取不了这么多'); return; }
+    }
+    const date = parseDate(draft.date) ? draft.date : todayStr();
+    const before = goalSaved(g);
+    state.records.push({
+      id: uid(),
+      type: type,
+      amount: amt,
+      note: String(draft.note || '').trim().slice(0, 30),
+      category: draft.category,
+      goalId: g.id,
+      date: date,
+      at: recordAt(date)
+    });
+    save();
+    resetDraft();
+    render();
+    toast(type === 'in' ? '已存入 ' + fmt(amt) : '已取出 ' + fmt(amt));
+    const target = Number(g.target) || 0;
+    const after = goalSaved(g);
+    if (type === 'in' && target > 0 && before < target && after >= target) celebrate(g.name);
+  }
+
+  function deleteRecord(id) {
+    const idx = state.records.findIndex(function (r) { return r.id === id; });
+    if (idx < 0) return;
+    const rec = state.records[idx];
+    state.records.splice(idx, 1);
+    save();
+    render();
+    toast('已删除 1 条记录', {
+      actionLabel: '撤回',
+      ms: 5000,
+      onAction: function () {
+        state.records.splice(Math.min(idx, state.records.length), 0, rec);
+        save();
+        render();
+        toast('已恢复');
+      }
+    });
+  }
+
+  function openRecordModal(id) {
+    const r = state.records.find(function (x) { return x.id === id; });
+    if (!r) return;
+    let mtype = r.type;
+    openModal({
+      title: '编辑记录',
+      body:
+        '<div class="seg" id="mSeg" role="group" aria-label="类型">' +
+          '<button type="button" class="' + (mtype === 'in' ? 'on' : '') + '" data-mtype="in">存入</button>' +
+          '<button type="button" class="' + (mtype === 'out' ? 'on out' : '') + '" data-mtype="out">取出</button>' +
+        '</div>' +
+        '<label class="field"><span>金额（元）</span><input id="mAmount" type="number" inputmode="decimal" min="0" step="0.01" value="' + r.amount + '"></label>' +
+        '<div class="two-col">' +
+          '<label class="field"><span>日期</span><input id="mDate" type="date" value="' + esc(r.date) + '" max="' + todayStr() + '"></label>' +
+          '<label class="field"><span>分类</span><select id="mCategory">' +
+            allCats().map(function (c) { return '<option' + (c === r.category ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') +
+          '</select></label>' +
+        '</div>' +
+        '<label class="field"><span>备注</span><input id="mNote" type="text" maxlength="30" placeholder="可不填" value="' + esc(r.note) + '"></label>' +
+        (state.goals.length > 1
+          ? '<label class="field"><span>所属目标</span><select id="mGoal">' + state.goals.map(function (g) {
+              return '<option value="' + g.id + '"' + (g.id === r.goalId ? ' selected' : '') + '>' + esc(g.emoji || '🌱') + ' ' + esc(g.name) + '</option>';
+            }).join('') + '</select></label>'
+          : ''),
+      actions: [
+        { label: '删除', cls: 'danger-ghost', onClick: function () { closeModal(); deleteRecord(id); } },
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: '保存', cls: 'primary', onClick: function () {
+            const amt = round2(Number($('#mAmount').value));
+            if (!(amt > 0)) { toast('金额要大于 0'); return; }
+            r.type = mtype;
+            r.amount = amt;
+            r.category = $('#mCategory').value || r.category;
+            const d = $('#mDate').value;
+            if (parseDate(d)) { r.date = d; r.at = recordAt(d); }
+            r.note = String($('#mNote').value || '').trim().slice(0, 30);
+            const mg = $('#mGoal');
+            if (mg) r.goalId = mg.value;
+            save();
+            closeModal();
+            render();
+            toast('已保存');
+          } }
+      ],
+      onMount: function (root) {
+        $$('[data-mtype]', root).forEach(function (b) {
+          b.addEventListener('click', function () {
+            mtype = b.getAttribute('data-mtype');
+            $$('[data-mtype]', root).forEach(function (x) {
+              const on = x.getAttribute('data-mtype') === mtype;
+              x.classList.toggle('on', on);
+              x.classList.toggle('out', on && mtype === 'out');
+            });
+          });
+        });
+      }
+    });
+  }
+
+  /* ============================================================
+     目标
+     ============================================================ */
+  let modalEmoji = '🌱';
+  function openGoalModal(goal) {
+    const isNew = !goal;
+    const base = goal || { name: '', emoji: '🌱', target: '', deadline: addMonthsStr(6), initial: 0 };
+    modalEmoji = base.emoji || '🌱';
+    openModal({
+      title: isNew ? '新建目标' : '编辑目标',
+      body:
+        '<div class="emoji-pick" id="emojiPick">' +
+          EMOJIS.map(function (e) {
+            return '<button type="button" class="emoji ' + (e === modalEmoji ? 'on' : '') + '" data-emoji="' + e + '">' + e + '</button>';
+          }).join('') +
+        '</div>' +
+        '<label class="field"><span>目标名称</span><input id="mName" type="text" maxlength="20" placeholder="例如：旅行基金" value="' + esc(base.name) + '"></label>' +
+        '<div class="two-col">' +
+          '<label class="field"><span>目标金额（元）</span><input id="mTarget" type="number" inputmode="decimal" min="0" step="1" placeholder="10000" value="' + (base.target || '') + '"></label>' +
+          '<label class="field"><span>目标日期</span><input id="mDeadline" type="date" value="' + esc(base.deadline || '') + '"></label>' +
+        '</div>' +
+        '<label class="field"><span>已经存了多少（元）</span><input id="mInitial" type="number" inputmode="decimal" min="0" step="1" value="' + (base.initial || 0) + '"></label>' +
+        '<p class="hint-line">初始金额算进这个目标的已存金额，适合把旧账一起带进来。</p>' +
+        (isNew ? '' : '<p class="hint-line"><button type="button" class="link" id="mReset" style="color:var(--amber);padding:0">重置这个目标的进度（清空已存）</button></p>'),
+      actions: [
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: isNew ? '创建' : '保存', cls: 'primary', onClick: function () {
+            const name = String($('#mName').value || '').trim().slice(0, 20) || '存钱目标';
+            const target = round2(Number($('#mTarget').value));
+            if (!(target > 0)) { toast('目标金额要大于 0'); return; }
+            const dl = $('#mDeadline').value;
+            const deadline = parseDate(dl) ? dl : '';
+            const initial = Math.max(0, round2(Number($('#mInitial').value) || 0));
+            if (isNew) {
+              const ng = {
+                id: uid(), name: name, emoji: modalEmoji, target: target,
+                deadline: deadline, initial: initial, createdAt: Date.now(), archived: false
+              };
+              state.goals.push(ng);
+              state.activeGoalId = ng.id;
+              save();
+              closeModal();
+              resetDraft();
+              render();
+              toast('目标已创建');
+            } else {
+              const before = goalSaved(goal);
+              goal.name = name;
+              goal.emoji = modalEmoji;
+              goal.target = target;
+              goal.deadline = deadline;
+              goal.initial = initial;
+              save();
+              closeModal();
+              render();
+              toast('目标已更新');
+              const after = goalSaved(goal);
+              if (before < target && after >= target) celebrate(goal.name);
+            }
+          } }
+      ],
+      onMount: function (root) {
+        $$('[data-emoji]', root).forEach(function (b) {
+          b.addEventListener('click', function () {
+            modalEmoji = b.getAttribute('data-emoji');
+            $$('[data-emoji]', root).forEach(function (x) { x.classList.toggle('on', x === b); });
+          });
+        });
+        const rst = $('#mReset', root);
+        if (rst) rst.addEventListener('click', function () { closeModal(); resetGoalFlow(goal.id); });
+      }
+    });
+  }
+
+  function archiveGoal(id) {
+    const g = findGoal(id);
+    if (!g) return;
+    g.archived = true;
+    if (state.activeGoalId === id) {
+      const n = activeGoals()[0];
+      state.activeGoalId = n ? n.id : '';
+    }
+    save();
+    resetDraft();
+    render();
+    toast('已归档「' + g.name + '」');
+  }
+  function unarchiveGoal(id) {
+    const g = findGoal(id);
+    if (!g) return;
+    g.archived = false;
+    if (!state.activeGoalId) state.activeGoalId = g.id;
+    save();
+    render();
+    toast('已恢复「' + g.name + '」');
+  }
+  function deleteGoalFlow(id) {
+    const g = findGoal(id);
+    if (!g) return;
+    const n = state.records.filter(function (r) { return r.goalId === id; }).length;
+    openModal({
+      title: '删除目标',
+      body: '<p class="lead">「' + esc(g.name) + '」和它的 ' + n + ' 条记录会一起删除，无法恢复。只想收起来的话，归档更合适。</p>',
+      actions: [
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: '归档', cls: 'ghost', onClick: function () { closeModal(); archiveGoal(id); } },
+        { label: '删除', cls: 'danger', onClick: function () {
+            state.goals = state.goals.filter(function (x) { return x.id !== id; });
+            const before = state.records.length;
+            state.records = state.records.filter(function (r) { return r.goalId !== id; });
+            if (ledgerFilter.goal === id) ledgerFilter.goal = 'all';
+            if (state.activeGoalId === id) {
+              const n2 = activeGoals()[0];
+              state.activeGoalId = n2 ? n2.id : '';
+            }
+            save();
+            closeModal();
+            resetDraft();
+            render();
+            toast('已删除目标和 ' + (before - state.records.length) + ' 条记录');
+          } }
+      ]
+    });
+  }
+  function resetGoalFlow(id) {
+    const g = findGoal(id);
+    if (!g) return;
+    const n = state.records.filter(function (r) { return r.goalId === id; }).length;
+    openModal({
+      title: '重置进度',
+      body: '<p class="lead">会把「' + esc(g.name) + '」的初始金额清零，并删除它的 ' + n + ' 条记录。目标金额和日期保留。</p>' +
+        '<p class="hint-line">如果是想换个目标重新开始，用「新建目标」或「归档」更稳妥。</p>',
+      actions: [
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: '确认重置', cls: 'danger', onClick: function () {
+            g.initial = 0;
+            state.records = state.records.filter(function (r) { return r.goalId !== id; });
+            save();
+            closeModal();
+            render();
+            toast('已重置「' + g.name + '」');
+          } }
+      ]
+    });
+  }
+
+  /* ============================================================
+     挑战逻辑
+     ============================================================ */
+  function autoRecordOn() { return state.settings.autoRecordChallenge === true; }
+
+  function toggleWeek(w) {
+    const c = challengeState();
+    const done = c.w52.done;
+    if (done[w] != null) {
+      const rid = done[w];
+      if (rid) state.records = state.records.filter(function (r) { return r.id !== rid; });
+      delete done[w];
+      save();
+      render();
+      toast('已取消第 ' + w + ' 周');
+      return;
+    }
+    let rid = null;
+    const g = currentGoal();
+    if (autoRecordOn() && g) {
+      rid = uid();
+      state.records.push({
+        id: rid, type: 'in', amount: w * 10, note: '52周存钱 · 第' + w + '周',
+        category: '挑战打卡', goalId: g.id, date: todayStr(), at: Date.now()
+      });
+    }
+    done[w] = rid || '';
+    save();
+    render();
+    toast('第 ' + w + ' 周 ¥' + (w * 10) + ' 已打卡' + (rid ? '，已记入账本' : ''));
+  }
+
+  function toggle365(n) {
+    if (!(n >= 1 && n <= 365)) return;
+    const c = challengeState();
+    const done = c.d365.done;
+    if (done[n] != null) {
+      const rid = done[n];
+      if (rid) state.records = state.records.filter(function (r) { return r.id !== rid; });
+      delete done[n];
+      save();
+      render();
+      toast('已取消 #' + n);
+      return;
+    }
+    let rid = null;
+    const g = currentGoal();
+    if (autoRecordOn() && g) {
+      rid = uid();
+      state.records.push({
+        id: rid, type: 'in', amount: n, note: '365天存钱 · #' + n,
+        category: '挑战打卡', goalId: g.id, date: todayStr(), at: Date.now()
+      });
+    }
+    done[n] = rid || '';
+    if (c.d365.picks[todayStr()] === n) delete c.d365.picks[todayStr()];
+    save();
+    render();
+    toast('#' + n + ' · ¥' + n + ' 已存下' + (rid ? '，已记入账本' : ''));
+  }
+
+  function pick365() {
+    const c = challengeState();
+    const lo = c.d365.range[0], hi = c.d365.range[1];
+    const avail = [];
+    for (let i = lo; i <= hi; i++) if (c.d365.done[i] == null) avail.push(i);
+    if (!avail.length) { toast('这个范围已经全部存完 🎉'); return; }
+    const n = avail[Math.floor(Math.random() * avail.length)];
+    c.d365.picks[todayStr()] = n;
+    save();
+    render();
+    toast('今天抽到 ¥' + n);
+  }
+
+  function applyRange() {
+    const c = challengeState();
+    let lo = Math.round(Number(($('#rangeLo') || {}).value));
+    let hi = Math.round(Number(($('#rangeHi') || {}).value));
+    if (!isFinite(lo) || !isFinite(hi)) { toast('填一个 1–365 的数字'); return; }
+    lo = Math.min(365, Math.max(1, lo));
+    hi = Math.min(365, Math.max(1, hi));
+    if (lo > hi) { const t = lo; lo = hi; hi = t; }
+    c.d365.range = [lo, hi];
+    save();
+    render();
+    toast('抽取范围已改为 ' + lo + '–' + hi);
+  }
+
+  function resetChallenge(which) {
+    const c = challengeState();
+    const isW = which === 'w52';
+    const count = isW ? Object.keys(c.w52.done).length : Object.keys(c.d365.done).length;
+    openModal({
+      title: isW ? '重置 52 周挑战' : '重置 365 天挑战',
+      body: '<p class="lead">会清掉 ' + count + ' 个打卡标记，' +
+        '已经记进账本的记录会保留（那都是真的存下的钱）。</p>',
+      actions: [
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: '确认重置', cls: 'danger', onClick: function () {
+            if (isW) c.w52.done = {};
+            else { c.d365.done = {}; c.d365.picks = {}; }
+            save();
+            closeModal();
+            render();
+            toast('已重置挑战');
+          } }
+      ]
+    });
+  }
+
+  /* ============================================================
+     备份 / 导入 / 清空
+     ============================================================ */
+  function download(name, text, mime) {
+    try {
+      const blob = new Blob([text], { type: mime + ';charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+      return true;
+    } catch (e) {
+      toast('下载没成功，请在浏览器里打开后再试');
+      return false;
+    }
+  }
+
+  function exportJSON() {
+    const payload = {
+      app: 'saving-ledger',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data: state
+    };
+    const ok = download('saving-ledger-backup-' + todayStr().replace(/-/g, '') + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    if (ok) toast('备份已导出');
+  }
+
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function exportCSV() {
+    const rows = [['日期', '类型', '金额', '分类', '目标', '备注']];
+    state.records.slice().sort(function (a, b) {
+      return (a.date || '').localeCompare(b.date || '') || ((a.at || 0) - (b.at || 0));
+    }).forEach(function (r) {
+      rows.push([r.date, r.type === 'in' ? '存入' : '取出', r.amount, r.category, goalName(r.goalId), r.note]);
+    });
+    const csv = '\ufeff' + rows.map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+    const ok = download('saving-ledger-' + todayStr() + '.csv', csv, 'text/csv');
+    if (ok) toast('CSV 已导出');
+  }
+
+  function showImportConfirm(st) {
+    const goals = st.goals.length;
+    const recs = st.records.length;
+    const total = st.goals.reduce(function (s, g) { return s + savedOf(st, g); }, 0);
+    const dates = st.records.map(function (r) { return r.date; }).filter(Boolean).sort();
+    openModal({
+      title: '导入备份',
+      body: '<p class="lead">文件校验通过。确认后会用它覆盖当前数据。</p>' +
+        '<div class="kv"><span>目标</span><b>' + goals + ' 个</b></div>' +
+        '<div class="kv"><span>记录</span><b>' + recs + ' 笔</b></div>' +
+        '<div class="kv"><span>合计已存</span><b class="num">' + fmt(total) + '</b></div>' +
+        '<div class="kv"><span>时间范围</span><b>' + (dates.length ? dates[0] + ' ~ ' + dates[dates.length - 1] : '—') + '</b></div>' +
+        '<p class="hint-line">导入前会把当前数据另存为本机快照（' + KEY + '-preimport）。</p>',
+      actions: [
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: '覆盖导入', cls: 'primary', onClick: function () {
+            try { localStorage.setItem(KEY + '-preimport', JSON.stringify(state)); } catch (e) {}
+            state = st;
+            save();
+            resetDraft();
+            ledgerFilter = { q: '', type: 'all', goal: 'all' };
+            closeModal();
+            setTab('home');
+            toast('已导入 ' + recs + ' 笔记录');
+          } }
+      ]
+    });
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      let parsed = null;
+      try { parsed = JSON.parse(String(reader.result || '')); } catch (e) {
+        toast('这不是有效的 JSON 文件');
+        return;
+      }
+      const raw = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+      if (!raw || typeof raw !== 'object') { toast('备份内容看不懂'); return; }
+      let st;
+      try {
+        if (!Array.isArray(raw.goals) && raw.goal && Array.isArray(raw.records)) {
+          st = migrateV1(raw);
+        } else {
+          if (!Array.isArray(raw.goals) || !Array.isArray(raw.records)) { toast('备份格式不对：缺少 goals 或 records'); return; }
+          st = normalizeState(JSON.parse(JSON.stringify(raw)));
+        }
+      } catch (e) {
+        toast('备份内容损坏，没能导入');
+        return;
+      }
+      if (!st.goals.length && !st.records.length) { toast('这份备份是空的'); return; }
+      showImportConfirm(st);
+    };
+    reader.onerror = function () { toast('文件读取失败'); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function clearDataFlow() {
+    openModal({
+      title: '清除所有数据',
+      body: '<p class="lead">会删掉全部目标、流水和挑战进度，无法恢复。建议先导出一份 JSON 备份。</p>',
+      actions: [
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: '继续', cls: 'danger', onClick: function () {
+            openModal({
+              title: '再确认一次',
+              body: '<p class="lead">真的要清空吗？现在有 ' + state.records.length + ' 条记录、' + state.goals.length + ' 个目标。</p>' +
+                '<p class="hint-line">清空前会在本机留一份快照（' + KEY + '-last-before-clear）。</p>',
+              actions: [
+                { label: '取消', cls: 'ghost', onClick: closeModal },
+                { label: '确认清空', cls: 'danger', onClick: function () {
+                    try { localStorage.setItem(KEY + '-last-before-clear', JSON.stringify(state)); } catch (e) {}
+                    state = defaultState();
+                    save();
+                    resetDraft();
+                    ledgerFilter = { q: '', type: 'all', goal: 'all' };
+                    closeModal();
+                    setTab('home');
+                    toast('已清空，重新开始');
+                  } }
+              ]
+            });
+          } }
+      ]
+    });
+  }
+
+  function saveQuick() {
+    const vals = $$('.qedit').map(function (i) { return round2(Number(i.value)); }).filter(function (n) { return isFinite(n) && n > 0; });
+    if (!vals.length) { toast('至少填一个大于 0 的金额'); return; }
+    state.settings.quick = vals.slice(0, 6);
+    save();
+    render();
+    toast('快捷金额已保存');
+  }
+
+  /* ============================================================
+     事件
+     ============================================================ */
+  const ACTIONS = {
+    'switch-goal': function (el) {
+      const id = el.getAttribute('data-id');
+      if (!findGoal(id)) return;
+      state.activeGoalId = id;
+      save();
+      draft.goalId = id;
+      render();
+    },
+    'new-goal': function () { openGoalModal(null); },
+    'edit-goal': function (el) {
+      const g = findGoal(el.getAttribute('data-id'));
+      if (g) openGoalModal(g);
+    },
+    'set-type': function (el) {
+      const t = el.getAttribute('data-type') === 'out' ? 'out' : 'in';
+      draft.type = t;
+      if (catsFor(t).indexOf(draft.category) < 0) draft.category = catsFor(t)[0];
+      render();
+    },
+    'set-cat': function (el) {
+      draft.category = el.getAttribute('data-cat');
+      $$('#recordForm .tag').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-cat') === draft.category);
+      });
+    },
+    'quick-amount': function (el) {
+      draft.amount = el.getAttribute('data-amt');
+      const inp = $('#amtInput');
+      if (inp) inp.value = draft.amount;
+      $$('#recordForm .chip[data-action="quick-amount"]').forEach(function (b) {
+        b.classList.toggle('on', String(b.getAttribute('data-amt')) === String(draft.amount));
+      });
+      updateSubmitLabel();
+    },
+    'submit-record': function () { submitRecord(); },
+    'edit-record': function (el) { openRecordModal(el.getAttribute('data-id')); },
+    'filter-type': function (el) {
+      ledgerFilter.type = el.getAttribute('data-type');
+      $$('#filterRow .fchip').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-type') === ledgerFilter.type);
+      });
+      const box = $('#ledgerList');
+      if (box) box.innerHTML = ledgerHtml();
+    },
+    'goto-stats': function () { setTab('stats'); },
+    'toggle-week': function (el) { toggleWeek(Number(el.getAttribute('data-w'))); },
+    'toggle-365': function (el) { toggle365(Number(el.getAttribute('data-n'))); },
+    'pick-365': function () { pick365(); },
+    'apply-range': function () { applyRange(); },
+    'reset-52': function () { resetChallenge('w52'); },
+    'reset-365': function () { resetChallenge('d365'); },
+    'save-quick': function () { saveQuick(); },
+    'export-json': function () { exportJSON(); },
+    'import-json': function () { const f = $('#importFile'); if (f) f.click(); },
+    'export-csv': function () { exportCSV(); },
+    'clear-data': function () { clearDataFlow(); },
+    'archive-goal': function (el) { archiveGoal(el.getAttribute('data-id')); },
+    'unarchive-goal': function (el) { unarchiveGoal(el.getAttribute('data-id')); },
+    'delete-goal': function (el) { deleteGoalFlow(el.getAttribute('data-id')); },
+    'reset-goal': function (el) { resetGoalFlow(el.getAttribute('data-id')); }
+  };
+
+  document.addEventListener('click', function (e) {
+    const tabBtn = e.target.closest ? e.target.closest('[data-tab]') : null;
+    if (tabBtn) {
+      setTab(tabBtn.getAttribute('data-tab'));
+      return;
+    }
+    const el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    const fn = ACTIONS[el.getAttribute('data-action')];
+    if (fn) {
+      e.preventDefault();
+      fn(el, e);
+    }
   });
-}
+
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'amtInput') {
+      draft.amount = t.value;
+      $$('#recordForm .chip[data-action="quick-amount"]').forEach(function (b) {
+        b.classList.toggle('on', String(b.getAttribute('data-amt')) === String(t.value));
+      });
+      updateSubmitLabel();
+    } else if (t.id === 'noteInput') {
+      draft.note = t.value;
+    } else if (t.id === 'searchInput') {
+      ledgerFilter.q = t.value;
+      const box = $('#ledgerList');
+      if (box) box.innerHTML = ledgerHtml();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === 'dateInput') {
+      draft.date = t.value || todayStr();
+    } else if (t.id === 'recordGoal') {
+      draft.goalId = t.value;
+    } else if (t.id === 'goalFilter') {
+      ledgerFilter.goal = t.value;
+      const box = $('#ledgerList');
+      if (box) box.innerHTML = ledgerHtml();
+    } else if (t.id === 'autoRec') {
+      state.settings.autoRecordChallenge = !!t.checked;
+      save();
+      toast(t.checked ? '打卡会自动记入账本' : '打卡不再自动记账');
+    } else if (t.id === 'importFile') {
+      const f = t.files && t.files[0];
+      handleImportFile(f);
+      t.value = '';
+    }
+  });
+
+  /* ============================================================
+     启动
+     ============================================================ */
+  render();
+  if (migratedToast) {
+    setTimeout(function () { toast('旧版数据已搬进 v2，原数据保留'); }, 700);
+    migratedToast = false;
+  }
+
+  /* ============================================================
+     Service Worker：注册 + 更新提示
+     ============================================================ */
+  if ('serviceWorker' in navigator) {
+    let reloading = false;
+    let waitingWorker = null;
+    const hadController = !!navigator.serviceWorker.controller;
+
+    function showUpdate(worker) {
+      waitingWorker = worker;
+      const banner = $('#swBanner');
+      if (banner) banner.hidden = false;
+    }
+
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      // 首次安装时 clients.claim() 也会触发，不该把页面刷掉
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+
+    const banner = $('#swBanner');
+    if (banner) {
+      $('#swReload').addEventListener('click', function () {
+        if (waitingWorker) {
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+          banner.hidden = true;
+        } else {
+          window.location.reload();
+        }
+      });
+    }
+
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+        reg.addEventListener('updatefound', function () {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw);
+          });
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { try { reg.update(); } catch (e) {} }
+        });
+        setInterval(function () { if (!document.hidden) { try { reg.update(); } catch (e) {} } }, 30 * 60 * 1000);
+      }).catch(function () {});
+    });
+  }
+})();
 </script>
 </body>
 </html>

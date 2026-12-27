@@ -1,17 +1,21 @@
 {
+  "id": "./",
   "name": "存钱小账本",
   "short_name": "存钱",
-  "description": "设目标、记每笔存入，看每天要存多少。",
+  "description": "多目标存钱小账本：记每笔存取、看进度和趋势、玩 52 周与 365 天挑战，数据只留在本机。",
   "lang": "zh-CN",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#0d241c",
   "theme_color": "#0d241c",
+  "categories": ["finance", "productivity"],
   "icons": [
-    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
