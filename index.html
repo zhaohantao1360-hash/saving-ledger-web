@@ -363,10 +363,10 @@
     width:62px;background:rgba(0,0,0,.24);border:1px solid var(--line-soft);border-radius:9px;
     color:var(--ink);font-size:12.5px;padding:7px 8px;text-align:center;outline:none;
   }
-  .grid-365{display:grid;grid-template-columns:repeat(auto-fill,minmax(31px,1fr));gap:4px;margin-top:12px}
+  .grid-365{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:3px;margin-top:12px}
   .d{
-    aspect-ratio:1/1;border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.025);
-    border-radius:7px;color:var(--muted2);font-size:9.5px;padding:0;line-height:1;
+    height:26px;border:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.025);
+    border-radius:6px;color:var(--muted2);font-size:9px;padding:0;line-height:1;
     display:grid;place-items:center;transition:.14s;font-variant-numeric:tabular-nums;
   }
   .d:active{transform:scale(.9)}
@@ -384,7 +384,7 @@
   .tip b{color:var(--gold)}
 
   /* ---------- me ---------- */
-  .quick-edit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+  .quick-edit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px;max-width:440px}
   .quick-edit .field span{text-align:center;font-size:10px}
   .quick-edit .field input{text-align:center;padding:10px 4px;font-size:14px}
   .goal-list{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
@@ -397,8 +397,8 @@
   .gr-sub{font-size:11px;color:var(--muted);margin-top:1px}
   .gr-bar{height:4px;border-radius:999px;background:rgba(0,0,0,.25);overflow:hidden;margin-top:5px;max-width:150px}
   .gr-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint2),var(--mint))}
-  .gr-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:110px}
-  .mini{border:1px solid var(--line-soft);background:transparent;color:var(--muted);font-size:10.5px;padding:5px 7px;border-radius:8px}
+  .gr-actions{display:flex;gap:5px;flex-wrap:nowrap;flex:0 0 auto}
+  .mini{border:1px solid var(--line-soft);background:transparent;color:var(--muted);font-size:10px;padding:5px 7px;border-radius:8px;white-space:nowrap}
   .mini:active{background:rgba(255,255,255,.08)}
   .btn-stack{display:flex;flex-direction:column;gap:7px}
   .row-btn{
@@ -447,10 +447,10 @@
   .mbtn.ghost{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink);font-weight:600}
   .mbtn.danger{background:linear-gradient(180deg,#ff9d9d,#e85555);color:#2a0808}
   .mbtn.danger-ghost{background:rgba(255,143,143,.1);border-color:rgba(255,143,143,.32);color:var(--danger);font-weight:600;flex:0 0 74px}
-  .emoji-pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .emoji-pick{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
   .emoji{
-    width:38px;height:38px;border-radius:12px;border:1px solid var(--line-soft);
-    background:rgba(255,255,255,.04);font-size:18px;display:grid;place-items:center;transition:.16s;
+    width:34px;height:34px;border-radius:10px;border:1px solid var(--line-soft);
+    background:rgba(255,255,255,.04);font-size:16px;display:grid;place-items:center;transition:.16s;
   }
   .emoji.on{border-color:rgba(126,240,182,.5);background:rgba(126,240,182,.15);transform:scale(1.04)}
 
@@ -506,7 +506,7 @@
     .home-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:16px;align-items:start}
     .home-grid .col{min-width:0}
     .hero .total{font-size:42px}
-    .grid-365{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}
+    .grid-365{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}
     .sheet{max-width:540px;border-radius:24px;max-height:85vh;padding-bottom:20px}
     .modal-back{align-items:center}
     .card{padding:20px}
@@ -1279,22 +1279,21 @@
   }
 
   function svgCumulative() {
-    const recs = state.records.slice().sort(function (a, b) {
-      return (a.date || '').localeCompare(b.date || '') || ((a.at || 0) - (b.at || 0));
+    const byDate = new Map();
+    state.records.forEach(function (r) {
+      if (!r.date) return;
+      byDate.set(r.date, (byDate.get(r.date) || 0) + (r.type === 'out' ? -r.amount : r.amount));
     });
-    if (!recs.length) return '<div class="chart-empty">还没有数据。</div>';
+    const dates = Array.from(byDate.keys()).sort();
+    if (!dates.length) return '<div class="chart-empty">还没有数据。</div>';
     let cum = 0;
-    const all = recs.map(function (r) {
-      cum += r.type === 'out' ? -r.amount : r.amount;
-      return { d: r.date, c: round2(cum) };
+    let pts = dates.map(function (d) {
+      cum += byDate.get(d);
+      return { d: d, c: round2(cum) };
     });
-    let pts = all;
-    if (all.length > 70) {
-      const step = Math.ceil(all.length / 70);
-      pts = all.filter(function (_, i) { return i % step === 0 || i === all.length - 1; });
-    }
-    // 只有一笔时画成一条横线，不然一个点浮在中间很奇怪
-    if (pts.length === 1) pts = [pts[0], { d: pts[0].d, c: pts[0].c }];
+    const singleDay = pts.length === 1;
+    if (singleDay) pts = [pts[0], { d: pts[0].d, c: pts[0].c }];
+
     const W = 360, H = 150, padL = 10, padR = 14, padT = 18, padB = 22;
     const innerW = W - padL - padR, innerH = H - padT - padB;
     let max = 0, min = 0;
@@ -1302,7 +1301,15 @@
     if (max === min) max = min + 1;
     const range = max - min;
     const yOf = function (v) { return padT + innerH * ((max - v) / range); };
-    const xOf = function (i) { return padL + (pts.length === 1 ? innerW / 2 : innerW * i / (pts.length - 1)); };
+
+    const t0 = parseDate(pts[0].d) ? parseDate(pts[0].d).getTime() : 0;
+    const t1 = parseDate(pts[pts.length - 1].d) ? parseDate(pts[pts.length - 1].d).getTime() : 0;
+    const span = t1 - t0;
+    const xOf = function (i) {
+      if (singleDay || !span) return padL + innerW * i / (pts.length - 1);
+      return padL + innerW * ((parseDate(pts[i].d).getTime() - t0) / span);
+    };
+
     let line = '';
     pts.forEach(function (p, i) { line += (i ? 'L' : 'M') + xOf(i).toFixed(1) + ' ' + yOf(p.c).toFixed(1) + ' '; });
     let area = '';
