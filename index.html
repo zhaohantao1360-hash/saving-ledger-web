@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2e23">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="存钱">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>存钱小账本</title>
+<style>
+  :root{
+    --bg:#0d241c;
+    --bg2:#12382a;
+    --card:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.12);
+    --ink:#eaf5ef;
+    --muted:rgba(234,245,239,.62);
+    --mint:#7ef0b6;
+    --mint2:#2ed58a;
+    --gold:#ffd166;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 10% -10%, #1c5a41 0%, transparent 60%),
+      radial-gradient(800px 500px at 110% 10%, #154a3a 0%, transparent 55%),
+      linear-gradient(170deg, var(--bg), var(--bg2));
+    background-attachment:fixed;
+    padding:22px 16px 40px;
+    line-height:1.5;
+  }
+  .app{max-width:520px;margin:0 auto}
+  h1{margin:0;font-size:22px;letter-spacing:.06em}
+  .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  header{margin-bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tabs button{
+    flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);
+    padding:10px 0;border-radius:12px;font-size:14px;cursor:pointer;font-family:inherit;
+  }
+  .tabs button.active{background:rgba(126,240,182,.14);border-color:rgba(126,240,182,.5);color:var(--ink);font-weight:600}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:18px;margin-bottom:14px;backdrop-filter:blur(6px);
+  }
+  .goal-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+  .link{border:none;background:none;color:var(--mint);font-size:13px;cursor:pointer;font-family:inherit;padding:4px 0}
+  .amount{margin:8px 0 4px;font-size:34px;font-weight:800;letter-spacing:-.01em}
+  .amount .of{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px}
+  .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;margin:10px 0 10px}
+  .bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--mint2),var(--mint));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .meta{font-size:13px;color:var(--muted)}
+  .meta b{color:var(--mint);font-weight:700}
+  .pct{float:right;font-size:13px;color:var(--mint);font-weight:700}
+
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .quick button{
+    padding:11px 0;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--ink);font-size:15px;cursor:pointer;font-family:inherit;
+  }
+  .quick button:active{background:rgba(126,240,182,.18)}
+  .row{display:flex;gap:8px}
+  .row input{
+    flex:1;min-width:0;padding:12px 12px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(0,0,0,.22);color:var(--ink);font-size:15px;font-family:inherit;
+  }
+  .row input:focus{outline:2px solid rgba(126,240,182,.5);border-color:transparent}
+  .btn{
+    border:none;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;
+    color:#082016;background:linear-gradient(180deg,#9df7c9,#35d68c);font-family:inherit;white-space:nowrap;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+
+  h2{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 8px;letter-spacing:.06em}
+  ul.records{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  ul.records li{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+  }
+  ul.records li .amt{font-weight:700;color:var(--mint);font-size:16px}
+  ul.records li .note{flex:1;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  ul.records li .date{font-size:12px;color:rgba(234,245,239,.45)}
+  ul.records li .del{border:none;background:none;color:rgba(234,245,239,.4);font-size:16px;cursor:pointer;padding:0 2px}
+  .empty{font-size:13px;color:var(--muted);padding:6px 0}
+
+  .goal-form{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .goal-form.open{display:block}
+  .goal-form label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+  .goal-form input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);font-size:15px;font-family:inherit}
+  .goal-form .row{margin-top:12px}
+
+  .method{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+  .method b{display:block;font-size:15px;margin-bottom:4px}
+  .method span{font-size:13px;color:var(--muted)}
+  .method em{font-style:normal;color:var(--gold);font-weight:700}
+  .daily{
+    margin-top:14px;padding:14px 16px;border-radius:16px;font-size:14px;
+    background:linear-gradient(135deg, rgba(255,209,102,.16), rgba(126,240,182,.10));
+    border:1px solid rgba(255,209,102,.3);
+  }
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:#1b3d31;color:var(--ink);border:1px solid rgba(126,240,182,.4);
+    padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;
+    transition:opacity .25s, transform .25s;z-index:9;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>存钱小账本</h1>
+      <div class="sub">先存后花，慢慢变多</div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="home" class="active">存钱</button>
+    <button data-tab="tips">方法</button>
+  </nav>
+
+  <section id="tab-home">
+    <div class="card">
+      <div class="goal-top">
+        <span id="goalName">我的存钱目标</span>
+        <button class="link" id="editGoalBtn">改目标</button>
+      </div>
+      <div class="amount"><span id="savedAmt">¥0</span><span class="of">/ <span id="targetAmt">¥10,000</span></span></div>
+      <div class="pct" id="pct" style="float:none"></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="meta" id="goalMeta"></div>
+
+      <div class="goal-form" id="goalForm">
+        <label for="gName">目标名字</label>
+        <input id="gName" maxlength="20" placeholder="例如：旅行基金">
+        <div class="row">
+          <div style="flex:1">
+            <label for="gTarget">目标金额（元）</label>
+            <input id="gTarget" type="number" inputmode="decimal" min="0" step="1">
+          </div>
+          <div style="flex:1">
+            <label for="gDeadline">目标日期</label>
+            <input id="gDeadline" type="date">
+          </div>
+        </div>
+        <label for="gInitial">已经存了多少（元）</label>
+        <input id="gInitial" type="number" inputmode="decimal" min="0" step="1">
+        <div class="row">
+          <button class="btn" id="saveGoal">保存目标</button>
+          <button class="btn ghost" id="cancelGoal">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="quick">
+        <button data-amt="10">¥10</button>
+        <button data-amt="50">¥50</button>
+        <button data-amt="100">¥100</button>
+        <button data-amt="500">¥500</button>
+      </div>
+      <div class="row">
+        <input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="金额">
+        <button class="btn" id="addBtn">存下来</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="note" maxlength="30" placeholder="备注（可不填，如：少喝一杯奶茶）">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>最近存入</h2>
+      <ul class="records" id="records"></ul>
+      <div class="empty" id="emptyTip">还没有记录，点上面的按钮存第一笔吧。</div>
+    </div>
+  </section>
+
+  <section id="tab-tips" hidden>
+    <div class="card">
+      <h2>几种存钱方法</h2>
+      <div class="method"><b>先存后花</b><span>工资一到账，先转 <em>10%</em> 到存钱账户，剩下的再拿来花。先付给自己。</span></div>
+      <div class="method"><b>52 周存钱法</b><span>第 1 周存 ¥10，第 2 周 ¥20……每周多存 ¥10。最后一周 ¥520，一年一共 <em>¥13,780</em>。</span></div>
+      <div class="method"><b>365 天存钱法</b><span>每天从 ¥1 到 ¥365 里挑一个数存下，一年最多 <em>¥66,795</em>。手头紧的日子就挑小数字。</span></div>
+      <div class="method"><b>50 / 30 / 20</b><span>收入里 50% 给必需，30% 给想要，20% 存起来。</span></div>
+      <div class="method"><b>24 小时冷静期</b><span>想买超过 ¥300 的东西，先放购物车等一天，还想要再买。</span></div>
+      <div class="method"><b>零头存起来</b><span>每笔消费凑个整，把零头存进去：花了 ¥27，就存 ¥3。</span></div>
+      <div class="daily" id="dailyTip"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast">已存入</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'saving-ledger-v1';
+  const pad = (n) => String(n).padStart(2, '0');
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function daysBetween(a, b) {
+    return Math.round((Date.parse(b + 'T00:00:00') - Date.parse(a + 'T00:00:00')) / 86400000);
+  }
+  function fmt(n) {
+    const v = Math.round(n * 100) / 100;
+    return '¥' + v.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  }
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; }
+  }
+  function defaultState() {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 6);
+    const dl = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    return {
+      goal: { name: '我的存钱目标', target: 10000, deadline: dl, initial: 0 },
+      records: []
+    };
+  }
+  let state = load() || defaultState();
+  if (!state.goal) state.goal = defaultState().goal;
+  if (!Array.isArray(state.records)) state.records = [];
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  const toast = (msg) => {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+  };
+
+  function savedTotal() {
+    return state.records.reduce((s, r) => s + Number(r.amount || 0), 0) + Number(state.goal.initial || 0);
+  }
+
+  function render() {
+    const g = state.goal;
+    const saved = savedTotal();
+    const target = Number(g.target) || 0;
+    const pct = target > 0 ? Math.min(100, Math.max(0, (saved / target) * 100)) : 0;
+
+    $('goalName').textContent = g.name || '我的存钱目标';
+    $('savedAmt').textContent = fmt(saved);
+    $('targetAmt').textContent = fmt(target);
+    $('pct').textContent = target > 0 ? '已完成 ' + Math.round(pct) + '%' : '';
+    $('barFill').style.width = pct + '%';
+
+    const remaining = Math.max(0, target - saved);
+    const left = g.deadline ? daysBetween(todayStr(), g.deadline) : null;
+    let meta = '';
+    if (target === 0) {
+      meta = '先点「改目标」设一个目标金额吧。';
+    } else if (remaining <= 0) {
+      meta = '目标达成啦，考虑加个新目标？';
+    } else if (left === null) {
+      meta = '还差 <b>' + fmt(remaining) + '</b>';
+    } else if (left > 0) {
+      const perDay = remaining / left;
+      meta = '还剩 <b>' + left + '</b> 天 · 还差 <b>' + fmt(remaining) + '</b> · 平均每天存 <b>' + fmt(perDay) + '</b>';
+    } else {
+      meta = '已过目标日期，还差 <b>' + fmt(remaining) + '</b>，可以把日期往后调一调。';
+    }
+    $('goalMeta').innerHTML = meta;
+
+    // 记录列表
+    const ul = $('records');
+    ul.innerHTML = '';
+    const sorted = state.records.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+    $('emptyTip').style.display = sorted.length ? 'none' : 'block';
+    sorted.forEach((r) => {
+      const li = document.createElement('li');
+      const amt = document.createElement('span');
+      amt.className = 'amt';
+      amt.textContent = '+' + fmt(Number(r.amount));
+      const note = document.createElement('span');
+      note.className = 'note';
+      note.textContent = r.note || '';
+      const date = document.createElement('span');
+      date.className = 'date';
+      date.textContent = r.date || '';
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.textContent = '×';
+      del.title = '删除';
+      del.addEventListener('click', () => {
+        state.records = state.records.filter((x) => x.id !== r.id);
+        save(); render();
+      });
+      li.appendChild(amt);
+      li.appendChild(note);
+      li.appendChild(date);
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+
+  // 添加记录
+  function addRecord(amount, note) {
+    const n = Number(amount);
+    if (!isFinite(n) || n <= 0) { toast('请输入大于 0 的金额'); return; }
+    state.records.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      amount: Math.round(n * 100) / 100,
+      note: (note || '').trim(),
+      date: todayStr(),
+      at: Date.now()
+    });
+    save(); render();
+    $('amt').value = '';
+    $('note').value = '';
+    toast('已存入 ' + fmt(n));
+  }
+
+  $('addBtn').addEventListener('click', () => addRecord($('amt').value, $('note').value));
+  $('amt').addEventListener('keydown', (e) => { if (e.key === 'Enter') addRecord($('amt').value, $('note').value); });
+
+  document.querySelectorAll('.quick button').forEach((b) => {
+    b.addEventListener('click', () => { $('amt').value = b.dataset.amt; $('amt').focus(); });
+  });
+
+  // 目标表单
+  const goalForm = $('goalForm');
+  $('editGoalBtn').addEventListener('click', () => {
+    $('gName').value = state.goal.name || '';
+    $('gTarget').value = state.goal.target || '';
+    $('gDeadline').value = state.goal.deadline || '';
+    $('gInitial').value = state.goal.initial || 0;
+    goalForm.classList.toggle('open');
+  });
+  $('cancelGoal').addEventListener('click', () => goalForm.classList.remove('open'));
+  $('saveGoal').addEventListener('click', () => {
+    const target = Number($('gTarget').value);
+    if (!isFinite(target) || target <= 0) { toast('目标金额要大于 0'); return; }
+    state.goal.name = ($('gName').value || '').trim() || '我的存钱目标';
+    state.goal.target = target;
+    state.goal.deadline = $('gDeadline').value || '';
+    state.goal.initial = Math.max(0, Number($('gInitial').value) || 0);
+    save(); render();
+    goalForm.classList.remove('open');
+    toast('目标已更新');
+  });
+
+  // 标签切换
+  document.querySelectorAll('.tabs button').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.tabs button').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      $('tab-home').hidden = b.dataset.tab !== 'home';
+      $('tab-tips').hidden = b.dataset.tab !== 'tips';
+    });
+  });
+
+  // 每日一句
+  const tips = [
+    '每天一杯奶茶 ¥20，一年就是 ¥7,300——够一趟旅行了。',
+    '存钱不是省下剩下的，而是先存再花。',
+    '每次想买什么，先问自己：这东西一周后我还会想要吗？',
+    '工资到账那天，就是存钱最好的日子。',
+    '把小钱存起来，时间会替你变多。',
+    '目标写下来，比只在心里想，实现的机会大得多。',
+    '一天存 ¥30，一个月就是 ¥900。'
+  ];
+  const dayIdx = Math.floor(Date.now() / 86400000) % tips.length;
+  $('dailyTip').textContent = '今日一句：' + tips[dayIdx];
+
+  render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
