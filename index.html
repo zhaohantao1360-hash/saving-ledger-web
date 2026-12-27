@@ -1186,12 +1186,12 @@
           '</section>' +
           chips +
           (g ? goalCard(g) : emptyGoalCard()) +
+        '</div>' +
+        '<div class="col">' +
           '<section class="card">' +
             '<div class="card-head"><h2>' + (draft.type === 'in' ? '记一笔存入' : '记一笔取出') + '</h2><span class="muted" style="font-size:11px">' + monthLabelNow() + '</span></div>' +
             recordForm() +
           '</section>' +
-        '</div>' +
-        '<div class="col">' +
           '<section class="card" id="ledgerCard">' + ledgerCard() + '</section>' +
         '</div>' +
       '</div>';
