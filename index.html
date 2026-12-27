@@ -78,6 +78,7 @@
     background:rgba(126,240,182,.09);padding:5px 10px;border-radius:999px;white-space:nowrap;
   }
   .view{display:block}
+  .stack{max-width:620px;margin:0 auto}
   .view-enter{animation:viewIn .34s cubic-bezier(.22,.85,.25,1)}
   @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .foot{text-align:center;font-size:11px;color:var(--muted2);margin:22px 0 4px}
@@ -308,7 +309,7 @@
   .stat em{display:block;font-style:normal;font-size:10.5px;color:var(--muted2);margin-top:3px}
   .stat.wide{grid-column:span 2;background:linear-gradient(120deg, rgba(126,240,182,.11), rgba(255,255,255,.03) 70%)}
   .stat.wide b{color:var(--mint)}
-  .chart{display:block;width:100%;height:auto;overflow:visible}
+  .chart{display:block;width:100%;max-width:480px;height:auto;margin:0 auto;overflow:visible}
   .chart text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:rgba(234,246,240,.45);font-size:9.5px;font-variant-numeric:tabular-nums}
   .chart-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:30px 10px;border:1px dashed var(--line);border-radius:14px}
   .legend{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);white-space:nowrap}
@@ -969,13 +970,23 @@
     if (target > 0 && saved >= target) return '已达成';
     if (target <= 0) return '—';
     const rem = target - saved;
-    const since = Date.now() - 30 * 86400000;
+    // 节奏窗口：从第一笔记录算起，最多看 30 天；刚开账时不拿 30 天去稀释
+    const gDates = state.records.filter(function (r) { return r.goalId === g.id; })
+      .map(function (r) { return r.date; }).filter(Boolean).sort();
+    let windowDays = 30;
+    if (gDates.length) {
+      const elapsed = daysBetween(gDates[0], todayStr());
+      windowDays = Math.min(30, Math.max(1, (elapsed == null ? 30 : elapsed) + 1));
+    }
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - (windowDays - 1));
+    const cutoffStr = todayStr(cutoff);
     let net = 0;
     for (const r of state.records) {
       if (r.goalId !== g.id) continue;
-      if ((r.at || 0) >= since) net += r.type === 'out' ? -r.amount : r.amount;
+      if ((r.date || '') >= cutoffStr) net += r.type === 'out' ? -r.amount : r.amount;
     }
-    const perDay = net / 30;
+    const perDay = net / windowDays;
     if (perDay <= 0.01) return '—';
     const days = Math.ceil(rem / perDay);
     if (days > 3650) return '—';
@@ -1282,6 +1293,8 @@
       const step = Math.ceil(all.length / 70);
       pts = all.filter(function (_, i) { return i % step === 0 || i === all.length - 1; });
     }
+    // 只有一笔时画成一条横线，不然一个点浮在中间很奇怪
+    if (pts.length === 1) pts = [pts[0], { d: pts[0].d, c: pts[0].c }];
     const W = 360, H = 150, padL = 10, padR = 14, padT = 18, padB = 22;
     const innerW = W - padL - padR, innerH = H - padT - padB;
     let max = 0, min = 0;
@@ -1344,8 +1357,7 @@
 
   function viewStats() {
     const g = currentGoal();
-    const mn = monthNetNow();
-    const weekStart = (function () {
+    const mn = monthNetNow();    const weekStart = (function () {
       const d = new Date();
       const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const wd = (x.getDay() + 6) % 7;
@@ -1356,6 +1368,7 @@
       .reduce(function (s, r) { return s + r.amount; }, 0);
     const streak = streakDays();
     return '' +
+      '<div class="stack">' +
       '<section class="stat-grid">' +
         '<div class="stat"><span>本月净存入</span><b class="num">' + fmt(mn) + '</b><em>' + monthLabelNow() + '</em></div>' +
         '<div class="stat"><span>本周存入</span><b class="num">' + fmt(week) + '</b><em>从周一起算</em></div>' +
@@ -1374,7 +1387,8 @@
       '<section class="card">' +
         '<div class="card-head"><h2>钱从哪来</h2><span class="muted" style="font-size:11px">分类构成</span></div>' +
         categoryBreakdown() +
-      '</section>';
+      '</section>' +
+      '</div>';
   }
 
   /* ============================================================
@@ -1435,6 +1449,7 @@
     }
 
     return '' +
+      '<div class="stack">' +
       '<section class="card">' +
         '<div class="card-head"><h2>52 周存钱法</h2><button type="button" class="link" data-action="reset-52">重置</button></div>' +
         '<p class="lead">第 1 周 ¥10，第 2 周 ¥20……每周比上周多存 ¥10。走完一年一共 <b style="color:var(--gold)">¥13,780</b>。</p>' +
@@ -1475,7 +1490,8 @@
         '<div class="card-head"><h2>存钱方法</h2><span class="muted" style="font-size:11px">挑一条先做起来</span></div>' +
         METHODS.map(function (m) { return '<div class="method"><b>' + m.t + '</b><span>' + m.d + '</span></div>'; }).join('') +
         '<div class="tip"><b>今日一句</b>：' + tip + '</div>' +
-      '</section>';
+      '</section>' +
+      '</div>';
   }
 
   /* ============================================================
@@ -1509,6 +1525,7 @@
       return (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || (a.createdAt - b.createdAt);
     });
     return '' +
+      '<div class="stack">' +
       '<section class="card">' +
         '<h2>快捷金额</h2>' +
         '<p class="lead">总览页的四个快捷按钮，换成你最常用的数。</p>' +
@@ -1546,7 +1563,8 @@
         '<h2>装到主屏幕</h2>' +
         '<p class="lead">iPhone：用 Safari 打开本页 → 分享 → 添加到主屏幕。电脑：点地址栏右侧的安装图标。装好之后离线也能记。</p>' +
         '<p class="hint-line">从旧版升级的数据会自动搬过来，旧的存储没有被删掉。</p>' +
-      '</section>';
+      '</section>' +
+      '</div>';
   }
 
   /* ============================================================
