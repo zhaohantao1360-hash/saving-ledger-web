@@ -1044,7 +1044,7 @@
           '<div class="pace-item"><b class="num">' + perDay + '</b><span>每天</span></div>' +
           '<div class="pace-item"><b class="num">' + perWeek + '</b><span>每周</span></div>' +
           '<div class="pace-item"><b class="num">' + perMonth + '</b><span>每月</span></div>' +
-          '<div class="pace-item wide"><b class="num">' + etaFor(g) + '</b><span>按最近 30 天节奏预计达成</span></div>' +
+          '<div class="pace-item wide"><b class="num">' + etaFor(g) + '</b><span>按最近节奏预计达成</span></div>' +
         '</div>' +
       '</section>';
   }
@@ -1381,7 +1381,7 @@
         '<div class="stat"><span>本周存入</span><b class="num">' + fmt(week) + '</b><em>从周一起算</em></div>' +
         '<div class="stat"><span>连续存钱天数</span><b class="num">' + streak + ' 天</b><em>' + (streak > 1 ? '节奏很稳' : (streak === 1 ? '今天已打卡' : '今天存一笔就算开始')) + '</em></div>' +
         '<div class="stat"><span>累计记录</span><b class="num">' + state.records.length + ' 笔</b><em>' + firstRecordDate() + '</em></div>' +
-        '<div class="stat wide"><span>当前目标预计达成</span><b class="num">' + etaFor(g) + '</b><em>' + (g ? esc(g.name) + ' · 按最近 30 天净存入速度' : '还没有目标') + '</em></div>' +
+        '<div class="stat wide"><span>当前目标预计达成</span><b class="num">' + etaFor(g) + '</b><em>' + (g ? esc(g.name) + ' · 按最近节奏估算' : '还没有目标') + '</em></div>' +
       '</section>' +
       '<section class="card">' +
         '<div class="card-head"><h2>近 6 个月</h2><div class="legend"><i class="lg-in"></i>存入<i class="lg-net"></i>净存入</div></div>' +
@@ -1452,7 +1452,7 @@
     for (let n = 1; n <= 365; n++) {
       const on = c.d365.done[n] != null;
       const isPick = pick === n && !on;
-      dcells += '<button type="button" class="d ' + (on ? 'on' : '') + (isPick ? ' pick' : '') + '" data-action="toggle-365" data-n="' + n + '" aria-label="第 ' + n + ' 天 ¥' + n + '">' + n + '</button>';
+      dcells += '<button type="button" class="d ' + (on ? 'on' : '') + (isPick ? ' pick' : '') + '" data-action="toggle-365" data-n="' + n + '" aria-label="编号 ' + n + '，¥' + n + '">' + n + '</button>';
     }
 
     return '' +
