@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="存钱">
-<meta name="description" content="多目标存钱小账本：记每笔存取、看进度和趋势、玩 52 周与 365 天挑战，数据只留在本机。">
+<meta name="description" content="多目标存钱小账本 v2.1：记每笔存取、看进度和趋势、周期定投计划、24 小时冷静池、玩 52 周与 365 天挑战，数据只留在本机。">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>存钱小账本</title>
@@ -497,6 +497,107 @@
     100%{transform:translateY(108vh) rotate(calc(var(--r) + 660deg));opacity:0}
   }
 
+  /* ---------- v2.1: 定投计划 / 冷静池 / 小里程碑 ---------- */
+  .due-card{
+    border-color:rgba(255,209,102,.34);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(255,209,102,.16), rgba(255,209,102,0) 58%),
+      linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+  }
+  .due-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .due-head h2{margin:0;color:var(--gold);font-size:12.5px;letter-spacing:.08em}
+  .due-item{padding:12px;border-radius:15px;border:1px solid rgba(255,209,102,.24);background:rgba(0,0,0,.16);margin-bottom:8px}
+  .due-item:last-child{margin-bottom:0}
+  .due-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .due-title{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .due-amt{font-size:16px;font-weight:800;color:var(--gold);white-space:nowrap}
+  .due-sub{font-size:11px;color:var(--muted);margin:3px 0 10px;line-height:1.45}
+  .due-actions{display:flex;gap:8px}
+  .due-actions .db{flex:1;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:700;border:1px solid transparent}
+  .due-actions .db.confirm{color:#062018;background:linear-gradient(180deg,#a8f8ce,#37d98f)}
+  .due-actions .db.skip{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink);font-weight:600}
+  .due-actions .db:active{transform:scale(.97)}
+
+  .miles{margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft)}
+  .miles-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .miles-top .ml{font-size:11px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+  .miles-top .mn{font-size:11.5px;color:var(--mint);font-weight:600;text-align:right;line-height:1.45}
+  .miles-top .mn b{color:var(--ink);font-weight:700}
+  .miles-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;position:relative}
+  .miles-row::before{content:"";position:absolute;left:10%;right:10%;top:10px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);z-index:0}
+  .ms{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+  .ms-dot{width:22px;height:22px;border-radius:999px;display:grid;place-items:center;font-size:8.5px;font-weight:700;border:1px solid var(--line);background:#122d24;color:var(--muted2);line-height:1}
+  .ms-dot.done{background:linear-gradient(180deg,var(--mint2),var(--mint));border-color:transparent;color:#062018;box-shadow:0 0 12px rgba(126,240,182,.35)}
+  .ms-dot.next{border-color:rgba(255,209,102,.6);color:var(--gold);background:rgba(255,209,102,.12)}
+  .ms-label{font-size:9.5px;color:var(--muted2)}
+  .ms.done .ms-label{color:var(--mint)}
+  .ms.next .ms-label{color:var(--gold)}
+
+  .tool-links{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:-2px 0 14px}
+  .tool-link{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:15px;
+    border:1px solid var(--line);background:linear-gradient(180deg,var(--card-a),var(--card-b));color:var(--ink);
+    text-align:left;box-shadow:var(--shadow);min-width:0;
+  }
+  .tool-link:active{transform:scale(.98)}
+  .tool-link .tl-t{font-size:12.5px;font-weight:600;white-space:nowrap}
+  .tool-link em{font-style:normal;font-size:10.5px;color:var(--muted2);display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+  .tool-link .tl-badge{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;color:var(--mint);background:rgba(126,240,182,.12);border:1px solid rgba(126,240,182,.28);white-space:nowrap}
+  .tool-link .tl-badge.due{color:var(--gold);background:rgba(255,209,102,.13);border-color:rgba(255,209,102,.32)}
+
+  .subtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.045);border:1px solid var(--line-soft);padding:4px;border-radius:16px;margin-bottom:14px}
+  .subtabs button{
+    border:0;background:none;color:var(--muted);padding:10px 4px;border-radius:12px;font-size:13px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;white-space:nowrap;
+  }
+  .subtabs button.on{background:rgba(126,240,182,.15);color:var(--mint);box-shadow:inset 0 0 0 1px rgba(126,240,182,.3)}
+  .subtabs .st-badge{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:rgba(255,209,102,.2);color:var(--gold);line-height:1.5}
+
+  .plan-list{display:flex;flex-direction:column;gap:8px}
+  .plan-item{padding:12px;border-radius:15px;border:1px solid var(--line-soft);background:rgba(255,255,255,.035)}
+  .plan-item.paused{opacity:.62}
+  .plan-item.due{border-color:rgba(255,209,102,.36);background:rgba(255,209,102,.06)}
+  .plan-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .plan-title{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .plan-amt{font-size:15.5px;font-weight:800;color:var(--mint);white-space:nowrap}
+  .plan-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .plan-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .plan-actions .mini{font-size:11px;padding:6px 9px}
+  .plan-actions .mini.gold{color:var(--gold);border-color:rgba(255,209,102,.35)}
+  .plan-actions .mini.go{color:#062018;background:linear-gradient(180deg,#a8f8ce,#37d98f);border:0;font-weight:700;padding:7px 12px}
+  .plan-badge{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+  .plan-badge.due{color:var(--gold);background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.32)}
+  .plan-badge.ok{color:var(--mint);background:rgba(126,240,182,.12);border:1px solid rgba(126,240,182,.28)}
+  .plan-badge.off{color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line)}
+
+  .cool-sum{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .cool-sum .cs-label{font-size:12px;color:var(--muted);letter-spacing:.05em}
+  .cool-sum .cs-total{font-size:30px;font-weight:800;color:var(--mint);letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+  .cool-sum .cs-meta{font-size:11.5px;color:var(--muted)}
+  .cool-form .two-col{margin-bottom:10px}
+  .hour-chips{display:flex;gap:7px;margin-bottom:12px}
+  .hour-chips .chip{flex:1;text-align:center}
+  .cool-list{display:flex;flex-direction:column;gap:9px}
+  .cool-item{padding:13px;border-radius:16px;border:1px solid var(--line-soft);background:rgba(255,255,255,.035)}
+  .cool-item.expired{border-color:rgba(255,209,102,.4);background:rgba(255,209,102,.06)}
+  .cool-item.resolved{opacity:.82}
+  .cool-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .cool-title{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cool-amt{font-size:16px;font-weight:800;white-space:nowrap}
+  .cool-meta{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .cool-count{font-size:13px;font-weight:700;margin-top:6px;color:var(--mint);font-variant-numeric:tabular-nums}
+  .cool-item.expired .cool-count{color:var(--gold)}
+  .cool-actions{display:flex;gap:7px;margin-top:11px;align-items:center}
+  .cool-actions .cb{flex:1;border-radius:12px;padding:11px 8px;font-size:12.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+  .cool-actions .cb.save{color:#062018;background:linear-gradient(180deg,#a8f8ce,#37d98f)}
+  .cool-actions .cb.bought{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink);font-weight:600}
+  .cool-actions .cb.del{flex:0 0 auto;background:transparent;border:1px solid var(--line-soft);color:var(--muted);font-weight:500;padding:10px 11px}
+  .cool-actions .cb:active{transform:scale(.97)}
+  .cool-resolved-head{font-size:11.5px;color:var(--muted);letter-spacing:.05em;margin:14px 2px 8px}
+  .cool-res-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+  .cool-res-tag.saved{color:var(--mint);background:rgba(126,240,182,.12);border:1px solid rgba(126,240,182,.28)}
+  .cool-res-tag.bought{color:var(--amber);background:rgba(255,181,107,.12);border:1px solid rgba(255,181,107,.28)}
+
   /* ---------- responsive ---------- */
   @media (min-width:780px){
     .app{max-width:900px;padding:30px 30px 44px}
@@ -543,7 +644,7 @@
   </nav>
 
   <main id="view" class="view"></main>
-  <footer class="foot">先存后花 · 数据只留在这台设备</footer>
+  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.1.0</footer>
 </div>
 
 <nav class="bottomnav" aria-label="底部导航">
@@ -593,11 +694,18 @@
   const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+  const APP_VERSION = '2.1.0';
   const CATS_IN = ['工资结余', '省下消费', '副业/奖金', '零钱凑整', '利息/理财', '挑战打卡', '其他'];
   const CATS_OUT = ['临时周转', '计划支出', '调整'];
   const catsFor = (type) => (type === 'out' ? CATS_OUT : CATS_IN);
   const allCats = () => CATS_IN.concat(CATS_OUT);
   const EMOJIS = ['🌱', '✈️', '🏠', '🚗', '🎓', '💍', '🎁', '📱', '🏖️', '🧸', '💰', '🛟'];
+  const MILESTONES = [10, 25, 50, 75, 100];
+  const PLAN_FREQS = ['weekly', 'monthly'];
+  const PLAN_DEFAULT_CAT = '工资结余';
+  const COOLDOWN_HOURS = [12, 24, 72];
+  const COOLDOWN_CAT = '省下消费';
+  const DOW_NAMES = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
   function todayStr(d) {
     d = d || new Date();
@@ -651,6 +759,81 @@
     const d = new Date();
     return d.getFullYear() + '年' + (d.getMonth() + 1) + '月';
   }
+  function clampInt(v, lo, hi, fallback) {
+    let n = Math.round(Number(v));
+    if (!isFinite(n)) n = fallback;
+    return Math.min(hi, Math.max(lo, n));
+  }
+  // ISO-8601 周：周一到周日，含当年第一个周四的那一周是第 1 周
+  function isoWeekInfo(d) {
+    d = d || new Date();
+    const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    const dowMon0 = (new Date(y, m, day).getDay() + 6) % 7; // 0=周一 … 6=周日
+    const thu = new Date(y, m, day - dowMon0 + 3);
+    const isoYear = thu.getFullYear();
+    const jan4 = new Date(isoYear, 0, 4);
+    const firstMonday = new Date(isoYear, 0, 4 - ((jan4.getDay() + 6) % 7));
+    const week = Math.floor((thu.getTime() - firstMonday.getTime()) / 86400000 / 7) + 1;
+    return { year: isoYear, week: week };
+  }
+  function isoWeekKey(d) {
+    const p = isoWeekInfo(d);
+    return p.year + '-W' + pad2(p.week);
+  }
+  function periodKeyFor(plan, now) {
+    now = now || new Date();
+    if (plan && plan.frequency === 'monthly') return now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+    return isoWeekKey(now);
+  }
+  function planScheduleText(plan) {
+    if (plan && plan.frequency === 'monthly') return '每月 ' + clampInt(plan.dayOfMonth, 1, 28, 1) + ' 日';
+    const dw = clampInt(plan && plan.dayOfWeek, 1, 7, 5);
+    return '每' + (DOW_NAMES[dw] || '周五');
+  }
+  function planScheduledStr(plan, now) {
+    now = now || new Date();
+    const y = now.getFullYear(), m = now.getMonth(), day = now.getDate();
+    if (plan && plan.frequency === 'monthly') {
+      return y + '-' + pad2(m + 1) + '-' + pad2(clampInt(plan.dayOfMonth, 1, 28, 1));
+    }
+    const dowMon0 = (new Date(y, m, day).getDay() + 6) % 7;
+    const monday = new Date(y, m, day - dowMon0);
+    const target = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + (clampInt(plan && plan.dayOfWeek, 1, 7, 5) - 1));
+    return todayStr(target);
+  }
+  function planIsDue(plan, now) {
+    if (!plan || plan.enabled === false || !(Number(plan.amount) > 0)) return false;
+    now = now || new Date();
+    if (todayStr(now) < planScheduledStr(plan, now)) return false;
+    return plan.lastConfirmedPeriod !== periodKeyFor(plan, now);
+  }
+  function tidyDateStr(v) {
+    if (typeof v === 'string') {
+      const s = v.trim();
+      if (s && !isNaN(Date.parse(s))) return s;
+    }
+    if (typeof v === 'number' && isFinite(v) && v > 0) {
+      const d = new Date(v);
+      if (!isNaN(d.getTime())) return d.toISOString();
+    }
+    return new Date().toISOString();
+  }
+  function fmtDateTime(v) {
+    const d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    const now = new Date();
+    const md = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return d.getFullYear() === now.getFullYear() ? md : d.getFullYear() + '/' + md;
+  }
+  function countdownText(iso, nowMs) {
+    const end = Date.parse(iso);
+    if (!isFinite(end)) return '';
+    const ms = end - (nowMs == null ? Date.now() : nowMs);
+    if (ms <= 0) return '已到期 · 可以决定了';
+    const total = Math.ceil(ms / 1000);
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    return '还剩 ' + pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+  }
 
   /* ============================================================
      数据层
@@ -676,6 +859,8 @@
       records: [],
       settings: { quick: [10, 50, 100, 500], autoRecordChallenge: true },
       challenges: { w52: { done: {} }, d365: { done: {}, picks: {}, range: [1, 365] } },
+      recurringPlans: [],
+      cooldownItems: [],
       meta: { createdAt: Date.now() }
     };
   }
@@ -716,6 +901,74 @@
         at: Number(r.at) || (Date.parse(date + 'T12:00:00') || Date.now())
       };
     });
+
+    // v2.1 周期定投计划（老 v2.0 数据缺失时视为空数组）
+    st.recurringPlans = (Array.isArray(st.recurringPlans) ? st.recurringPlans : [])
+      .filter((p) => p && typeof p === 'object')
+      .map((p) => {
+        const frequency = p.frequency === 'monthly' ? 'monthly' : 'weekly';
+        let amount = round2(Math.abs(Number(p.amount)));
+        if (!isFinite(amount)) amount = 0;
+        const lastPeriod = (p.lastConfirmedPeriod != null && String(p.lastConfirmedPeriod).trim())
+          ? String(p.lastConfirmedPeriod).trim() : null;
+        const rawTitle = String(p.title == null ? '' : p.title).trim().slice(0, 20);
+        const rawCat = String(p.category == null ? '' : p.category).trim().slice(0, 20);
+        const out = {
+          id: String(p.id || uid()),
+          goalId: goalIds.has(p.goalId) ? p.goalId : fallbackGoal,
+          title: rawTitle || '定投计划',
+          amount: amount,
+          frequency: frequency,
+          category: rawCat || PLAN_DEFAULT_CAT,
+          enabled: p.enabled !== false,
+          lastConfirmedPeriod: lastPeriod,
+          createdAt: tidyDateStr(p.createdAt)
+        };
+        if (frequency === 'monthly') out.dayOfMonth = clampInt(p.dayOfMonth, 1, 28, 1);
+        else out.dayOfWeek = clampInt(p.dayOfWeek, 1, 7, 5);
+        return out;
+      })
+      .filter((p) => p.amount > 0);
+    const seenPlan = new Set();
+    st.recurringPlans.forEach((p) => { while (seenPlan.has(p.id)) p.id = uid(); seenPlan.add(p.id); });
+
+    // v2.1 24 小时冷静池（老 v2.0 数据缺失时视为空数组）
+    st.cooldownItems = (Array.isArray(st.cooldownItems) ? st.cooldownItems : [])
+      .filter((c) => c && typeof c === 'object')
+      .map((c) => {
+        let amount = round2(Math.abs(Number(c.amount)));
+        if (!isFinite(amount)) amount = 0;
+        let hours = Math.round(Number(c.hours));
+        if (!isFinite(hours) || hours <= 0) hours = 24;
+        hours = Math.min(720, hours);
+        const status = (c.status === 'saved' || c.status === 'bought') ? c.status : 'active';
+        const createdStr = tidyDateStr(c.createdAt);
+        let expiresStr = '';
+        if (typeof c.expiresAt === 'string' && c.expiresAt.trim() && !isNaN(Date.parse(c.expiresAt))) {
+          expiresStr = c.expiresAt.trim();
+        } else if (typeof c.expiresAt === 'number' && isFinite(c.expiresAt) && c.expiresAt > 0) {
+          expiresStr = new Date(c.expiresAt).toISOString();
+        } else {
+          const base = Date.parse(createdStr);
+          expiresStr = new Date((isFinite(base) ? base : Date.now()) + hours * 3600000).toISOString();
+        }
+        const rawTitle = String(c.title == null ? '' : c.title).trim().slice(0, 20);
+        const resolvedRaw = c.resolvedAt ? tidyDateStr(c.resolvedAt) : null;
+        return {
+          id: String(c.id || uid()),
+          title: rawTitle || '想买的东西',
+          amount: amount,
+          goalId: (c.goalId && goalIds.has(String(c.goalId))) ? String(c.goalId) : '',
+          hours: hours,
+          createdAt: createdStr,
+          expiresAt: expiresStr,
+          status: status,
+          resolvedAt: status === 'active' ? null : (resolvedRaw || new Date().toISOString())
+        };
+      })
+      .filter((c) => c.amount > 0);
+    const seenCool = new Set();
+    st.cooldownItems.forEach((c) => { while (seenCool.has(c.id)) c.id = uid(); seenCool.add(c.id); });
 
     if (!st.goals.some((g) => g.id === st.activeGoalId && !g.archived)) {
       const pick = st.goals.find((g) => !g.archived) || st.goals[0];
@@ -858,8 +1111,10 @@
      界面状态
      ============================================================ */
   let tab = 'home';
+  let challengeTab = 'challenges'; // 'challenges' | 'plans' | 'cooldown'
   let ledgerFilter = { q: '', type: 'all', goal: 'all' };
   let draft = { type: 'in', amount: '', category: '工资结余', date: todayStr(), note: '', goalId: state.activeGoalId };
+  let cdDraft = { title: '', amount: '', hours: 24, goalId: state.activeGoalId }; // 冷静池输入草稿
 
   function resetDraft() {
     draft.amount = '';
@@ -867,6 +1122,7 @@
     draft.date = todayStr();
     draft.goalId = state.activeGoalId;
     if (catsFor(draft.type).indexOf(draft.category) < 0) draft.category = catsFor(draft.type)[0];
+    cdDraft.goalId = state.activeGoalId;
   }
 
   /* ============================================================
@@ -995,6 +1251,35 @@
     return d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate());
   }
 
+  function milestoneInfo(g) {
+    const target = Number(g.target) || 0;
+    const saved = target > 0 ? goalSaved(g) : 0;
+    const pct = target > 0 ? saved / target * 100 : 0;
+    const reached = MILESTONES.filter(function (m) { return pct >= m - 1e-9; });
+    const next = MILESTONES.find(function (m) { return pct < m - 1e-9; }) || null;
+    const nextNeed = next !== null ? Math.max(0, round2(target * next / 100 - saved)) : 0;
+    return { target: target, saved: saved, pct: pct, reached: reached, next: next, nextNeed: nextNeed };
+  }
+
+  function milestoneHtml(g) {
+    const info = milestoneInfo(g);
+    if (!(info.target > 0)) return '';
+    const dots = MILESTONES.map(function (m) {
+      const done = info.pct >= m - 1e-9;
+      const isNext = info.next === m;
+      return '<div class="ms' + (done ? ' done' : '') + (isNext ? ' next' : '') + '">' +
+        '<span class="ms-dot' + (done ? ' done' : '') + (isNext ? ' next' : '') + '">' + (done ? '✓' : m + '%') + '</span>' +
+        '<span class="ms-label">' + m + '%</span></div>';
+    }).join('');
+    const tip = info.next !== null
+      ? '距离下一个小里程碑（' + info.next + '%）还差 <b class="num">' + fmt(info.nextNeed) + '</b>'
+      : '5 个小里程碑全部达成 🎉';
+    return '<div class="miles" aria-label="小里程碑进度">' +
+      '<div class="miles-top"><span class="ml">小里程碑</span><span class="mn">' + tip + '</span></div>' +
+      '<div class="miles-row">' + dots + '</div>' +
+    '</div>';
+  }
+
   function goalCard(g) {
     const saved = goalSaved(g);
     const target = Number(g.target) || 0;
@@ -1040,6 +1325,7 @@
             ? (done ? '<b class="ok">已达成 🎉 可以去「我的」新建下一个目标</b>' : '还差 <b class="num">' + fmt(rem) + '</b>')
             : '点右上角「编辑」设一个目标金额') +
         '</div>' +
+        milestoneHtml(g) +
         '<div class="pace">' +
           '<div class="pace-item"><b class="num">' + perDay + '</b><span>每天</span></div>' +
           '<div class="pace-item"><b class="num">' + perWeek + '</b><span>每周</span></div>' +
@@ -1172,6 +1458,175 @@
       '<div id="ledgerList">' + ledgerHtml() + '</div>';
   }
 
+  /* ---------- v2.1：周期定投计划 ---------- */
+  function duePlans() {
+    return (state.recurringPlans || []).filter(function (p) { return planIsDue(p); });
+  }
+
+  function dueCardHtml() {
+    const due = duePlans();
+    if (!due.length) return '';
+    return '<section class="card due-card" aria-label="到期定投计划">' +
+      '<div class="due-head"><h2>📅 定投计划已到期</h2><button type="button" class="link" data-action="open-plans">管理计划 ›</button></div>' +
+      due.map(function (p) {
+        return '<div class="due-item" data-plan-due="' + p.id + '">' +
+          '<div class="due-top"><span class="due-title">' + esc(p.title) + '</span><span class="due-amt num">' + fmt(p.amount) + '</span></div>' +
+          '<div class="due-sub">' + planScheduleText(p) + ' 已到期 · 存入「' + esc(goalName(p.goalId)) + '」· ' + esc(p.category || PLAN_DEFAULT_CAT) + '</div>' +
+          '<div class="due-actions">' +
+            '<button type="button" class="db confirm" data-action="confirm-plan" data-id="' + p.id + '">确认已存</button>' +
+            '<button type="button" class="db skip" data-action="skip-plan" data-id="' + p.id + '">跳过本期</button>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</section>';
+  }
+
+  function toolLinksHtml() {
+    const dueN = duePlans().length;
+    const plansN = (state.recurringPlans || []).length;
+    const activeCd = (state.cooldownItems || []).filter(function (c) { return c.status === 'active'; }).length;
+    return '<div class="tool-links">' +
+      '<button type="button" class="tool-link" data-action="open-plans">' +
+        '<span><span class="tl-t">📅 定投计划</span><em>' + (plansN ? plansN + ' 个计划' : '还没设置') + '</em></span>' +
+        (dueN ? '<b class="tl-badge due">' + dueN + ' 待确认</b>' : '<b class="tl-badge">管理</b>') +
+      '</button>' +
+      '<button type="button" class="tool-link" data-action="open-cooldown">' +
+        '<span><span class="tl-t">🧊 冷静池</span><em>' + (activeCd ? activeCd + ' 件冷却中' : '想买先放一放') + '</em></span>' +
+        (activeCd ? '<b class="tl-badge">' + activeCd + ' 件</b>' : '<b class="tl-badge">进入</b>') +
+      '</button>' +
+    '</div>';
+  }
+
+  function planItemHtml(p) {
+    const due = planIsDue(p);
+    const paused = p.enabled === false;
+    const confirmed = p.lastConfirmedPeriod === periodKeyFor(p);
+    const badge = paused
+      ? '<span class="plan-badge off">已暂停</span>'
+      : (due ? '<span class="plan-badge due">本期待确认</span>'
+        : (confirmed ? '<span class="plan-badge ok">本期已处理</span>' : '<span class="plan-badge off">未到日子</span>'));
+    return '<div class="plan-item ' + (paused ? 'paused' : '') + (due ? ' due' : '') + '" data-plan="' + p.id + '">' +
+      '<div class="plan-top"><span class="plan-title">' + esc(p.title) + badge + '</span><span class="plan-amt num">' + fmt(p.amount) + '</span></div>' +
+      '<div class="plan-sub">' + planScheduleText(p) + ' · 存入「' + esc(goalName(p.goalId)) + '」· ' + esc(p.category || PLAN_DEFAULT_CAT) + '</div>' +
+      '<div class="plan-actions">' +
+        (due ? '<button type="button" class="mini go" data-action="confirm-plan" data-id="' + p.id + '">确认已存</button>' +
+               '<button type="button" class="mini gold" data-action="skip-plan" data-id="' + p.id + '">跳过本期</button>' : '') +
+        '<button type="button" class="mini" data-action="edit-plan" data-id="' + p.id + '">编辑</button>' +
+        '<button type="button" class="mini" data-action="toggle-plan" data-id="' + p.id + '">' + (paused ? '启用' : '暂停') + '</button>' +
+        '<button type="button" class="mini" data-action="delete-plan" data-id="' + p.id + '">删除</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function viewPlans() {
+    const plans = (state.recurringPlans || []).slice().sort(function (a, b) {
+      return ((a.enabled === false ? 1 : 0) - (b.enabled === false ? 1 : 0)) || String(a.createdAt).localeCompare(String(b.createdAt));
+    });
+    const dueCount = plans.filter(function (p) { return planIsDue(p); }).length;
+    const enabled = plans.filter(function (p) { return p.enabled !== false; });
+    const activeCount = enabled.length;
+    const monthlyTotal = enabled.filter(function (p) { return p.frequency === 'monthly'; }).reduce(function (s, p) { return s + p.amount; }, 0);
+    const weeklyTotal = enabled.filter(function (p) { return p.frequency === 'weekly'; }).reduce(function (s, p) { return s + p.amount; }, 0);
+    const list = plans.length
+      ? '<div class="plan-list">' + plans.map(planItemHtml).join('') + '</div>'
+      : '<div class="empty"><span>📅</span><p>还没有定投计划。把发工资日、每周五这种固定日子设成计划，到日子一键确认存进来。</p></div>';
+    return '' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>周期定投计划</h2><button type="button" class="link" data-action="new-plan">＋ 新建计划</button></div>' +
+        '<p class="lead">到日子会在总览顶部提醒，点「确认已存」就记一笔存入，也可以跳过本期。</p>' +
+        '<div class="chal-stats">' +
+          '<div><b class="num">' + activeCount + '<i>个</i></b><span>进行中</span></div>' +
+          '<div><b class="num">' + fmt(monthlyTotal) + '</b><span>每月定投</span></div>' +
+          '<div><b class="num">' + fmt(weeklyTotal) + '</b><span>每周定投</span></div>' +
+        '</div>' +
+        (dueCount ? '<div class="hint-line" style="color:var(--gold)">本期有 ' + dueCount + ' 个计划待确认，总览顶部也可以一键确认。</div>' : '') +
+        '<div style="margin-top:12px">' + list + '</div>' +
+      '</section>' +
+      '<section class="card">' +
+        '<h2>怎么用</h2>' +
+        '<p class="lead" style="margin-bottom:0">每月计划选 1–28 日（避开月底没有 29–31 号的问题），每周计划选周一到周日。计划只是提醒 + 一键记账，不会自动从银行卡扣款，钱还是你自己转。</p>' +
+      '</section>';
+  }
+
+  /* ---------- v2.1：24 小时冷静池 ---------- */
+  function coolActiveHtml(c) {
+    const g = (c.goalId && findGoal(c.goalId)) || currentGoal();
+    const expired = Date.now() >= Date.parse(c.expiresAt);
+    return '<div class="cool-item' + (expired ? ' expired' : '') + '" data-cd-card="' + c.id + '">' +
+      '<div class="cool-top"><span class="cool-title">' + esc(c.title) + '</span><span class="cool-amt num" style="color:var(--ink)">' + fmt(c.amount) + '</span></div>' +
+      '<div class="cool-meta">' + esc(fmtDateTime(c.createdAt)) + ' 放入 · 冷静 ' + c.hours + ' 小时 · 转存到「' + esc(g ? g.name : '当前目标') + '」</div>' +
+      '<div class="cool-count" data-cd-until="' + esc(c.expiresAt) + '">' + esc(countdownText(c.expiresAt)) + '</div>' +
+      '<div class="cool-actions">' +
+        '<button type="button" class="cb save" data-action="cooldown-save" data-id="' + c.id + '">忍住了，转存</button>' +
+        '<button type="button" class="cb bought" data-action="cooldown-bought" data-id="' + c.id + '">还是买了</button>' +
+        '<button type="button" class="cb del" data-action="delete-cooldown" data-id="' + c.id + '" aria-label="删除 ' + esc(c.title) + '">✕</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function coolResolvedHtml(c) {
+    const saved = c.status === 'saved';
+    const g = (c.goalId && findGoal(c.goalId)) || currentGoal();
+    return '<div class="cool-item resolved" data-cd-card="' + c.id + '">' +
+      '<div class="cool-top"><span class="cool-title">' + esc(c.title) +
+        '<span class="cool-res-tag ' + (saved ? 'saved' : 'bought') + '">' + (saved ? '忍住了 · 已转存' : '还是买了') + '</span></span>' +
+        '<span class="cool-amt num" style="color:' + (saved ? 'var(--mint)' : 'var(--amber)') + '">' + fmt(c.amount) + '</span></div>' +
+      '<div class="cool-meta">' + (saved ? '已转存到「' + esc(g ? g.name : '目标') + '」 · ' : '') + esc(fmtDateTime(c.resolvedAt || c.createdAt)) + '</div>' +
+      '<div class="cool-actions"><button type="button" class="cb del" style="flex:1" data-action="delete-cooldown" data-id="' + c.id + '">删除这条</button></div>' +
+    '</div>';
+  }
+
+  function viewCooldown() {
+    const items = state.cooldownItems || [];
+    const active = items.filter(function (c) { return c.status === 'active'; })
+      .sort(function (a, b) { return Date.parse(a.expiresAt) - Date.parse(b.expiresAt); });
+    const resolved = items.filter(function (c) { return c.status !== 'active'; })
+      .sort(function (a, b) { return Date.parse(b.resolvedAt || b.createdAt) - Date.parse(a.resolvedAt || a.createdAt); });
+    const savedTotal = round2(items.filter(function (c) { return c.status === 'saved'; }).reduce(function (s, c) { return s + c.amount; }, 0));
+    const savedCount = items.filter(function (c) { return c.status === 'saved'; }).length;
+    const boughtCount = items.filter(function (c) { return c.status === 'bought'; }).length;
+    const goals = activeGoals();
+    if (!goals.some(function (g) { return g.id === cdDraft.goalId; })) cdDraft.goalId = (currentGoal() || {}).id || '';
+    const hours = COOLDOWN_HOURS.indexOf(Number(cdDraft.hours)) >= 0 ? Number(cdDraft.hours) : 24;
+    const goalSel = goals.length
+      ? '<label class="field" style="margin-bottom:12px"><span>忍住了转存到</span><select id="cdGoal">' +
+          goals.map(function (g) {
+            return '<option value="' + g.id + '"' + (g.id === cdDraft.goalId ? ' selected' : '') + '>' + esc(g.emoji || '🌱') + ' ' + esc(g.name) + '</option>';
+          }).join('') + '</select></label>'
+      : '<p class="hint-line" style="margin:0 0 12px">还没有目标，先在「我的」新建一个，忍住了才有地方转存。</p>';
+    return '' +
+      '<section class="card hero">' +
+        '<div class="cool-sum">' +
+          '<div><div class="cs-label">🧊 冷静池 · 忍住已省下</div><div class="cs-total num">' + fmt(savedTotal) + '</div></div>' +
+          '<div class="cs-meta">冷却中 ' + active.length + ' 件 · 忍住 ' + savedCount + ' 件 · 还是买了 ' + boughtCount + ' 件</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="card cool-form">' +
+        '<div class="card-head"><h2>想买点什么？先放冷静池</h2></div>' +
+        '<div class="two-col">' +
+          '<label class="field"><span>想买的东西</span><input id="cdTitle" type="text" maxlength="20" placeholder="例如：新耳机" value="' + esc(cdDraft.title) + '"></label>' +
+          '<label class="field"><span>价格（元）</span><input id="cdAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="' + esc(cdDraft.amount) + '"></label>' +
+        '</div>' +
+        '<div class="field-label">冷静多久</div>' +
+        '<div class="hour-chips" role="group" aria-label="冷静时长">' +
+          COOLDOWN_HOURS.map(function (h) {
+            return '<button type="button" class="chip ' + (hours === h ? 'on' : '') + '" data-action="set-cd-hours" data-h="' + h + '" aria-pressed="' + (hours === h) + '">' + h + ' 小时</button>';
+          }).join('') +
+        '</div>' +
+        goalSel +
+        '<button type="button" class="primary" data-action="add-cooldown">放进冷静池</button>' +
+      '</section>' +
+      '<section class="card">' +
+        '<div class="card-head"><h2>冷却中</h2><span class="muted" style="font-size:11px">到点再决定</span></div>' +
+        (active.length
+          ? '<div class="cool-list">' + active.map(coolActiveHtml).join('') + '</div>'
+          : '<div class="empty"><span>🧊</span><p>现在没有冷却中的东西。想买什么先放进来，等倒计时结束再决定。</p></div>') +
+        (resolved.length
+          ? '<div class="cool-resolved-head">已经决定的</div><div class="cool-list">' + resolved.map(coolResolvedHtml).join('') + '</div>'
+          : '') +
+      '</section>';
+  }
+
   function viewHome() {
     const goals = activeGoals();
     const g = currentGoal();
@@ -1185,6 +1640,8 @@
         }).join('') + '<button type="button" class="gchip add" data-action="new-goal">＋ 新目标</button></div>'
       : '';
     return '' +
+      '<div class="home-wrap">' +
+      dueCardHtml() +
       '<div class="home-grid">' +
         '<div class="col">' +
           '<section class="card hero">' +
@@ -1197,6 +1654,7 @@
           '</section>' +
           chips +
           (g ? goalCard(g) : emptyGoalCard()) +
+          toolLinksHtml() +
         '</div>' +
         '<div class="col">' +
           '<section class="card">' +
@@ -1205,6 +1663,7 @@
           '</section>' +
           '<section class="card" id="ledgerCard">' + ledgerCard() + '</section>' +
         '</div>' +
+      '</div>' +
       '</div>';
   }
 
@@ -1432,7 +1891,7 @@
     '记下来才知道钱去哪了，这是存钱的第一步。'
   ];
 
-  function viewChallenge() {
+  function viewChallengeMain() {
     const c = challengeState();
     const weeksDone = Object.keys(c.w52.done).map(Number).filter(function (n) { return n >= 1 && n <= 52; });
     const w52total = weeksDone.reduce(function (s, w) { return s + w * 10; }, 0);
@@ -1456,7 +1915,6 @@
     }
 
     return '' +
-      '<div class="stack">' +
       '<section class="card">' +
         '<div class="card-head"><h2>52 周存钱法</h2><button type="button" class="link" data-action="reset-52">重置</button></div>' +
         '<p class="lead">第 1 周 ¥10，第 2 周 ¥20……每周比上周多存 ¥10。走完一年一共 <b style="color:var(--gold)">¥13,780</b>。</p>' +
@@ -1497,8 +1955,25 @@
         '<div class="card-head"><h2>存钱方法</h2><span class="muted" style="font-size:11px">挑一条先做起来</span></div>' +
         METHODS.map(function (m) { return '<div class="method"><b>' + m.t + '</b><span>' + m.d + '</span></div>'; }).join('') +
         '<div class="tip"><b>今日一句</b>：' + tip + '</div>' +
-      '</section>' +
-      '</div>';
+      '</section>';
+  }
+
+  function viewChallenge() {
+    const dueN = duePlans().length;
+    const activeCd = (state.cooldownItems || []).filter(function (c) { return c.status === 'active'; }).length;
+    const subs = [
+      ['challenges', '存钱挑战', 0],
+      ['plans', '定投计划', dueN],
+      ['cooldown', '冷静池', activeCd]
+    ];
+    const tabs = '<div class="subtabs" role="tablist" aria-label="挑战、定投计划与冷静池">' +
+      subs.map(function (s) {
+        return '<button type="button" role="tab" class="' + (challengeTab === s[0] ? 'on' : '') + '" aria-selected="' + (challengeTab === s[0]) +
+          '" data-action="set-challenge-tab" data-sub="' + s[0] + '">' + s[1] +
+          (s[2] ? '<span class="st-badge">' + s[2] + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
+    const body = challengeTab === 'plans' ? viewPlans() : (challengeTab === 'cooldown' ? viewCooldown() : viewChallengeMain());
+    return '<div class="stack">' + tabs + body + '</div>';
   }
 
   /* ============================================================
@@ -1552,7 +2027,7 @@
         '<h2>备份与导出</h2>' +
         '<p class="lead">数据只存在这台设备里，换手机或清缓存前先导出一份。</p>' +
         '<div class="btn-stack">' +
-          '<button type="button" class="row-btn" data-action="export-json"><span>导出 JSON 备份</span><em>目标、流水、挑战进度全都在里面</em></button>' +
+          '<button type="button" class="row-btn" data-action="export-json"><span>导出 JSON 备份</span><em>目标、流水、挑战、定投计划和冷静池全都在里面</em></button>' +
           '<button type="button" class="row-btn" data-action="import-json"><span>导入 JSON 备份</span><em>先校验，再让你确认覆盖</em></button>' +
           '<button type="button" class="row-btn" data-action="export-csv"><span>导出 CSV 表格</span><em>带 BOM，Excel 打开中文不乱码</em></button>' +
         '</div>' +
@@ -1560,9 +2035,9 @@
       '</section>' +
       '<section class="card">' +
         '<h2>数据</h2>' +
-        '<div class="kv"><span>版本</span><b>v2.0</b></div>' +
+        '<div class="kv"><span>版本</span><b>v' + APP_VERSION + '</b></div>' +
         '<div class="kv"><span>存储位置</span><b>本机 localStorage</b></div>' +
-        '<div class="kv"><span>内容</span><b>' + state.records.length + ' 笔记录 · ' + state.goals.length + ' 个目标</b></div>' +
+        '<div class="kv"><span>内容</span><b>' + state.records.length + ' 笔记录 · ' + state.goals.length + ' 个目标 · ' + (state.recurringPlans || []).length + ' 个定投</b></div>' +
         '<div class="kv"><span>最早记录</span><b>' + firstRecordDate() + '</b></div>' +
         '<button type="button" class="row-btn danger" data-action="clear-data"><span>清除所有数据</span><em>需要连续确认两次，清空前会自动留一份本机快照</em></button>' +
       '</section>' +
@@ -1592,6 +2067,7 @@
     void view.offsetWidth;
     view.classList.add('view-enter');
     updateSubmitLabel();
+    tickCountdowns();
 
     const today = new Date();
     const wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][today.getDay()];
@@ -1600,9 +2076,10 @@
     $('#topBadge').textContent = goals.length ? goals.length + ' 个目标进行中' : '本机存储';
   }
 
-  function setTab(t) {
+  function setTab(t, sub) {
     if (['home', 'stats', 'challenge', 'me'].indexOf(t) < 0) return;
     tab = t;
+    if (t === 'challenge' && ['challenges', 'plans', 'cooldown'].indexOf(sub) >= 0) challengeTab = sub;
     render();
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
@@ -1837,9 +2314,10 @@
     const g = findGoal(id);
     if (!g) return;
     const n = state.records.filter(function (r) { return r.goalId === id; }).length;
+    const pn = (state.recurringPlans || []).filter(function (p) { return p.goalId === id; }).length;
     openModal({
       title: '删除目标',
-      body: '<p class="lead">「' + esc(g.name) + '」和它的 ' + n + ' 条记录会一起删除，无法恢复。只想收起来的话，归档更合适。</p>',
+      body: '<p class="lead">「' + esc(g.name) + '」和它的 ' + n + ' 条记录' + (pn ? '、' + pn + ' 个定投计划' : '') + '会一起删除，无法恢复。只想收起来的话，归档更合适。</p>',
       actions: [
         { label: '取消', cls: 'ghost', onClick: closeModal },
         { label: '归档', cls: 'ghost', onClick: function () { closeModal(); archiveGoal(id); } },
@@ -1847,6 +2325,8 @@
             state.goals = state.goals.filter(function (x) { return x.id !== id; });
             const before = state.records.length;
             state.records = state.records.filter(function (r) { return r.goalId !== id; });
+            state.recurringPlans = (state.recurringPlans || []).filter(function (p) { return p.goalId !== id; });
+            (state.cooldownItems || []).forEach(function (c) { if (c.goalId === id) c.goalId = ''; });
             if (ledgerFilter.goal === id) ledgerFilter.goal = 'all';
             if (state.activeGoalId === id) {
               const n2 = activeGoals()[0];
@@ -1994,6 +2474,241 @@
   }
 
   /* ============================================================
+     v2.1：周期定投计划逻辑
+     ============================================================ */
+  function confirmPlan(id) {
+    const p = (state.recurringPlans || []).find(function (x) { return x.id === id; });
+    if (!p) return;
+    if (!planIsDue(p)) { toast('这个计划本期不用确认'); return; }
+    const g = findGoal(p.goalId) || currentGoal();
+    if (!g) { toast('先在「我的」里建一个目标'); return; }
+    const before = goalSaved(g);
+    const amt = round2(p.amount);
+    state.records.push({
+      id: uid(), type: 'in', amount: amt,
+      note: String(p.title || '定投计划').slice(0, 30),
+      category: p.category || PLAN_DEFAULT_CAT,
+      goalId: g.id, date: todayStr(), at: Date.now()
+    });
+    p.lastConfirmedPeriod = periodKeyFor(p);
+    save();
+    render();
+    toast('已存入 ' + fmt(amt) + ' · ' + p.title);
+    const target = Number(g.target) || 0;
+    if (target > 0 && before < target && goalSaved(g) >= target) celebrate(g.name);
+  }
+
+  function skipPlan(id) {
+    const p = (state.recurringPlans || []).find(function (x) { return x.id === id; });
+    if (!p) return;
+    p.lastConfirmedPeriod = periodKeyFor(p);
+    save();
+    render();
+    toast('已跳过本期「' + p.title + '」');
+  }
+
+  function togglePlan(id) {
+    const p = (state.recurringPlans || []).find(function (x) { return x.id === id; });
+    if (!p) return;
+    p.enabled = p.enabled === false;
+    save();
+    render();
+    toast((p.enabled ? '已启用「' : '已暂停「') + p.title + '」');
+  }
+
+  function deletePlanFlow(id) {
+    const p = (state.recurringPlans || []).find(function (x) { return x.id === id; });
+    if (!p) return;
+    openModal({
+      title: '删除定投计划',
+      body: '<p class="lead">删除「' + esc(p.title) + '」后不会再提醒。已经确认记下的存入记录会保留。</p>',
+      actions: [
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: '删除', cls: 'danger', onClick: function () {
+            state.recurringPlans = state.recurringPlans.filter(function (x) { return x.id !== id; });
+            save(); closeModal(); render(); toast('已删除定投计划「' + p.title + '」');
+          } }
+      ]
+    });
+  }
+
+  function openPlanModal(plan) {
+    const isNew = !plan;
+    const goals = state.goals.slice().sort(function (a, b) {
+      return (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || (a.createdAt - b.createdAt);
+    });
+    if (!goals.length) { toast('先在「我的」里建一个目标'); return; }
+    let freq = plan ? (plan.frequency === 'monthly' ? 'monthly' : 'weekly') : 'weekly';
+    const nowDow = ((new Date().getDay() + 6) % 7) + 1;
+    const nowDom = clampInt(new Date().getDate(), 1, 28, 1);
+    const cur = currentGoal() || goals[0];
+    const base = plan || {
+      title: '', amount: '', frequency: 'weekly', dayOfWeek: nowDow, dayOfMonth: nowDom,
+      goalId: cur.id, category: PLAN_DEFAULT_CAT
+    };
+    const dow = clampInt(base.dayOfWeek, 1, 7, 5);
+    const dom = clampInt(base.dayOfMonth, 1, 28, 1);
+    const cat = base.category || PLAN_DEFAULT_CAT;
+    let domOpts = '';
+    for (let d = 1; d <= 28; d++) domOpts += '<option value="' + d + '"' + (dom === d ? ' selected' : '') + '>' + d + ' 号</option>';
+    openModal({
+      title: isNew ? '新建定投计划' : '编辑定投计划',
+      body:
+        '<label class="field"><span>计划名称</span><input id="pTitle" type="text" maxlength="20" placeholder="例如：发工资定存" value="' + esc(base.title || '') + '"></label>' +
+        '<label class="field"><span>金额（元）</span><input id="pAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1000" value="' + (base.amount === '' || base.amount == null ? '' : esc(base.amount)) + '"></label>' +
+        '<div class="field-label">周期</div>' +
+        '<div class="seg" id="pFreq" role="group" aria-label="周期" style="margin-bottom:12px">' +
+          '<button type="button" class="' + (freq === 'weekly' ? 'on' : '') + '" data-pf="weekly">每周</button>' +
+          '<button type="button" class="' + (freq === 'monthly' ? 'on' : '') + '" data-pf="monthly">每月</button>' +
+        '</div>' +
+        '<div class="two-col" id="pSchedRow">' +
+          '<label class="field" id="pDowWrap"><span>每周几</span><select id="pDow">' + DOW_NAMES.slice(1).map(function (n, i) { return '<option value="' + (i + 1) + '"' + (dow === i + 1 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+          '<label class="field" id="pDomWrap"><span>每月几号（1–28）</span><select id="pDom">' + domOpts + '</select></label>' +
+        '</div>' +
+        '<div class="two-col">' +
+          '<label class="field"><span>存入目标</span><select id="pGoal">' + goals.map(function (g) { return '<option value="' + g.id + '"' + (g.id === base.goalId ? ' selected' : '') + '>' + esc(g.emoji || '🌱') + ' ' + esc(g.name) + (g.archived ? '（已归档）' : '') + '</option>'; }).join('') + '</select></label>' +
+          '<label class="field"><span>分类</span><select id="pCat">' + CATS_IN.map(function (c) { return '<option' + (c === cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+        '</div>' +
+        '<p class="hint-line">到日子在总览顶部提醒，点「确认已存」自动记一笔存入；不会自动扣款。</p>',
+      actions: [
+        { label: '取消', cls: 'ghost', onClick: closeModal },
+        { label: isNew ? '创建' : '保存', cls: 'primary', onClick: function () {
+            const title = String($('#pTitle').value || '').trim().slice(0, 20) || '定投计划';
+            const amount = round2(Number($('#pAmount').value));
+            if (!(amount > 0)) { toast('金额要大于 0'); return; }
+            const goalId = $('#pGoal').value || (currentGoal() || goals[0]).id;
+            const category = $('#pCat').value || PLAN_DEFAULT_CAT;
+            if (isNew) {
+              const np = {
+                id: uid(), goalId: goalId, title: title, amount: amount, frequency: freq, category: category,
+                enabled: true, lastConfirmedPeriod: null, createdAt: new Date().toISOString()
+              };
+              if (freq === 'monthly') np.dayOfMonth = clampInt($('#pDom').value, 1, 28, 1);
+              else np.dayOfWeek = clampInt($('#pDow').value, 1, 7, 5);
+              state.recurringPlans.push(np);
+              save(); closeModal();
+              challengeTab = 'plans';
+              render();
+              toast('定投计划已创建');
+            } else {
+              plan.title = title; plan.amount = amount; plan.frequency = freq;
+              plan.goalId = goalId; plan.category = category;
+              if (freq === 'monthly') { plan.dayOfMonth = clampInt($('#pDom').value, 1, 28, 1); delete plan.dayOfWeek; }
+              else { plan.dayOfWeek = clampInt($('#pDow').value, 1, 7, 5); delete plan.dayOfMonth; }
+              save(); closeModal(); render(); toast('定投计划已保存');
+            }
+          } }
+      ],
+      onMount: function (root) {
+        function paint() {
+          $$('[data-pf]', root).forEach(function (b) {
+            b.classList.toggle('on', b.getAttribute('data-pf') === freq);
+          });
+          const dw = $('#pDowWrap', root), dm = $('#pDomWrap', root);
+          if (dw) dw.style.display = freq === 'weekly' ? '' : 'none';
+          if (dm) dm.style.display = freq === 'monthly' ? '' : 'none';
+        }
+        $$('[data-pf]', root).forEach(function (b) {
+          b.addEventListener('click', function () {
+            freq = b.getAttribute('data-pf') === 'monthly' ? 'monthly' : 'weekly';
+            paint();
+          });
+        });
+        paint();
+      }
+    });
+  }
+
+  /* ============================================================
+     v2.1：24 小时冷静池逻辑
+     ============================================================ */
+  function addCooldown() {
+    const title = String(cdDraft.title || '').trim().slice(0, 20);
+    const amt = round2(Number(cdDraft.amount));
+    if (!title) { toast('先写下想买什么'); const i = $('#cdTitle'); if (i) i.focus(); return; }
+    if (!isFinite(amt) || amt <= 0) { toast('先填一个大于 0 的价格'); const i2 = $('#cdAmount'); if (i2) i2.focus(); return; }
+    const hours = COOLDOWN_HOURS.indexOf(Number(cdDraft.hours)) >= 0 ? Number(cdDraft.hours) : 24;
+    const goalId = (cdDraft.goalId && findGoal(cdDraft.goalId)) ? cdDraft.goalId : (state.activeGoalId || '');
+    const now = new Date();
+    state.cooldownItems.push({
+      id: uid(), title: title, amount: amt, goalId: goalId, hours: hours,
+      createdAt: now.toISOString(), expiresAt: new Date(now.getTime() + hours * 3600000).toISOString(),
+      status: 'active', resolvedAt: null
+    });
+    cdDraft = { title: '', amount: '', hours: 24, goalId: state.activeGoalId || '' };
+    save();
+    render();
+    toast('已放进冷静池，' + hours + ' 小时后再决定');
+  }
+
+  function cooldownSave(id) {
+    const c = (state.cooldownItems || []).find(function (x) { return x.id === id; });
+    if (!c || c.status !== 'active') return;
+    const g = (c.goalId && findGoal(c.goalId)) || currentGoal();
+    if (!g) { toast('先在「我的」里建一个目标再转存'); return; }
+    const before = goalSaved(g);
+    const amt = round2(c.amount);
+    state.records.push({
+      id: uid(), type: 'in', amount: amt,
+      note: String('冷静池省下：' + c.title).slice(0, 30),
+      category: COOLDOWN_CAT, goalId: g.id, date: todayStr(), at: Date.now()
+    });
+    c.status = 'saved';
+    c.resolvedAt = new Date().toISOString();
+    save();
+    render();
+    toast('忍住了！已转存 ' + fmt(amt));
+    const target = Number(g.target) || 0;
+    if (target > 0 && before < target && goalSaved(g) >= target) celebrate(g.name);
+  }
+
+  function cooldownBought(id) {
+    const c = (state.cooldownItems || []).find(function (x) { return x.id === id; });
+    if (!c || c.status !== 'active') return;
+    c.status = 'bought';
+    c.resolvedAt = new Date().toISOString();
+    save();
+    render();
+    toast('记下了 · 还是买了，下次再想想');
+  }
+
+  function deleteCooldown(id) {
+    const list = state.cooldownItems || [];
+    const idx = list.findIndex(function (x) { return x.id === id; });
+    if (idx < 0) return;
+    const item = list[idx];
+    list.splice(idx, 1);
+    save();
+    render();
+    toast('已删除「' + item.title + '」', {
+      actionLabel: '撤回',
+      ms: 5000,
+      onAction: function () {
+        state.cooldownItems.splice(Math.min(idx, state.cooldownItems.length), 0, item);
+        save();
+        render();
+        toast('已恢复');
+      }
+    });
+  }
+
+  function tickCountdowns() {
+    const nodes = $$('[data-cd-until]');
+    if (!nodes.length) return;
+    const now = Date.now();
+    nodes.forEach(function (el) {
+      const until = el.getAttribute('data-cd-until');
+      el.textContent = countdownText(until, now);
+      const card = el.closest ? el.closest('.cool-item') : null;
+      if (card) {
+        const end = Date.parse(until);
+        card.classList.toggle('expired', isFinite(end) && now >= end);
+      }
+    });
+  }
+  setInterval(tickCountdowns, 1000);
+
+  /* ============================================================
      备份 / 导入 / 清空
      ============================================================ */
   function download(name, text, mime) {
@@ -2053,6 +2768,8 @@
         '<div class="kv"><span>记录</span><b>' + recs + ' 笔</b></div>' +
         '<div class="kv"><span>合计已存</span><b class="num">' + fmt(total) + '</b></div>' +
         '<div class="kv"><span>时间范围</span><b>' + (dates.length ? dates[0] + ' ~ ' + dates[dates.length - 1] : '—') + '</b></div>' +
+        ((st.recurringPlans || []).length ? '<div class="kv"><span>定投计划</span><b>' + st.recurringPlans.length + ' 个</b></div>' : '') +
+        ((st.cooldownItems || []).length ? '<div class="kv"><span>冷静池</span><b>' + st.cooldownItems.length + ' 条</b></div>' : '') +
         '<p class="hint-line">导入前会把当前数据另存为本机快照（' + KEY + '-preimport）。</p>',
       actions: [
         { label: '取消', cls: 'ghost', onClick: closeModal },
@@ -2149,6 +2866,7 @@
       state.activeGoalId = id;
       save();
       draft.goalId = id;
+      cdDraft.goalId = id;
       render();
     },
     'new-goal': function () { openGoalModal(null); },
@@ -2202,7 +2920,37 @@
     'archive-goal': function (el) { archiveGoal(el.getAttribute('data-id')); },
     'unarchive-goal': function (el) { unarchiveGoal(el.getAttribute('data-id')); },
     'delete-goal': function (el) { deleteGoalFlow(el.getAttribute('data-id')); },
-    'reset-goal': function (el) { resetGoalFlow(el.getAttribute('data-id')); }
+    'reset-goal': function (el) { resetGoalFlow(el.getAttribute('data-id')); },
+    'open-plans': function () { setTab('challenge', 'plans'); },
+    'open-cooldown': function () { setTab('challenge', 'cooldown'); },
+    'set-challenge-tab': function (el) {
+      const sub = el.getAttribute('data-sub');
+      if (['challenges', 'plans', 'cooldown'].indexOf(sub) < 0) return;
+      challengeTab = sub;
+      render();
+    },
+    'new-plan': function () { openPlanModal(null); },
+    'edit-plan': function (el) {
+      const p = (state.recurringPlans || []).find(function (x) { return x.id === el.getAttribute('data-id'); });
+      if (p) openPlanModal(p);
+    },
+    'confirm-plan': function (el) { confirmPlan(el.getAttribute('data-id')); },
+    'skip-plan': function (el) { skipPlan(el.getAttribute('data-id')); },
+    'toggle-plan': function (el) { togglePlan(el.getAttribute('data-id')); },
+    'delete-plan': function (el) { deletePlanFlow(el.getAttribute('data-id')); },
+    'set-cd-hours': function (el) {
+      const h = Number(el.getAttribute('data-h'));
+      cdDraft.hours = COOLDOWN_HOURS.indexOf(h) >= 0 ? h : 24;
+      $$('.hour-chips .chip').forEach(function (b) {
+        const on = Number(b.getAttribute('data-h')) === cdDraft.hours;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    },
+    'add-cooldown': function () { addCooldown(); },
+    'cooldown-save': function (el) { cooldownSave(el.getAttribute('data-id')); },
+    'cooldown-bought': function (el) { cooldownBought(el.getAttribute('data-id')); },
+    'delete-cooldown': function (el) { deleteCooldown(el.getAttribute('data-id')); }
   };
 
   document.addEventListener('click', function (e) {
@@ -2231,6 +2979,10 @@
       updateSubmitLabel();
     } else if (t.id === 'noteInput') {
       draft.note = t.value;
+    } else if (t.id === 'cdTitle') {
+      cdDraft.title = t.value;
+    } else if (t.id === 'cdAmount') {
+      cdDraft.amount = t.value;
     } else if (t.id === 'searchInput') {
       ledgerFilter.q = t.value;
       const box = $('#ledgerList');
@@ -2245,6 +2997,8 @@
       draft.date = t.value || todayStr();
     } else if (t.id === 'recordGoal') {
       draft.goalId = t.value;
+    } else if (t.id === 'cdGoal') {
+      cdDraft.goalId = t.value;
     } else if (t.id === 'goalFilter') {
       ledgerFilter.goal = t.value;
       const box = $('#ledgerList');
