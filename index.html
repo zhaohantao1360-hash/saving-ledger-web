@@ -2694,7 +2694,10 @@
       const amtRange = a.half === a.all ? '<b>' + fmt(a.all) + '</b>' : '<b>' + fmt(a.half) + '</b> ～ <b>' + fmt(a.all) + '</b>';
       let etaPart = '';
       if (a.etaDaysB > 0) {
-        const times = a.etaDaysA === a.etaDaysB ? ('约 <b>' + a.etaDaysB + ' 天</b>') : ('约 <b>' + a.etaDaysA + ' ～ ' + a.etaDaysB + ' 天</b>');
+        let times;
+        if (a.etaDaysA <= 0) times = '最多约 <b>' + a.etaDaysB + ' 天</b>';
+        else if (a.etaDaysA === a.etaDaysB) times = '约 <b>' + a.etaDaysB + ' 天</b>';
+        else times = '约 <b>' + a.etaDaysA + ' ～ ' + a.etaDaysB + ' 天</b>';
         const g = currentGoal();
         etaPart = '，按当前存钱节奏还能提前' + times + '达成「' + esc(g ? g.name : '当前目标') + '」';
       }
