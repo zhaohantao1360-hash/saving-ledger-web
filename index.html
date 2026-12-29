@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0F14">
+<meta name="theme-color" content="#080D18">
 <meta name="color-scheme" content="light dark">
 <script>
 (function () {
@@ -16,7 +16,7 @@
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     root.style.colorScheme = dark ? 'dark' : 'light';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0B0F14' : '#F4F6F9');
+    if (meta) meta.setAttribute('content', dark ? '#080D18' : '#F5F7FC');
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
@@ -27,23 +27,23 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="存钱">
-<meta name="description" content="多目标存钱小账本 v2.3.2：存钱 / 花钱整块点击热区修复，存钱节奏与温和恢复、可跳过的周回顾、圆环进度 Hero 卡、目标达成出口、日常支出与语音记账、花钱统计与分析、定投计划、24 小时冷静池、52 周与 365 天挑战，数据只留在本机。">
+<meta name="description" content="多目标存钱小账本 v2.3.3：视觉与质感翻新（翡翠渐变主卡、跟随目标主题色的圆环卡、桃橙渐变花钱卡、彩色图标徽章、悬浮磨砂底栏）、圆环进度 Hero 卡、存钱节奏与温和恢复、日常支出与语音记账、花钱统计与分析、定投计划、24 小时冷静池、52 周与 365 天挑战，数据只留在本机。">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>存钱小账本</title>
 <style>
   :root{
-    --bg:#0B0F14;
-    --bg2:#0F141B;
-    --surface:#131A22;
-    --surface2:#1A232E;
-    --card-a:#151D27;
-    --card-b:#111821;
-    --line:rgba(255,255,255,.07);
-    --line-soft:rgba(255,255,255,.055);
+    --bg:#080D18;
+    --bg2:#0B1324;
+    --surface:#111827;
+    --surface2:#131C2E;
+    --card-a:#131C2E;
+    --card-b:#111827;
+    --line:rgba(148,163,184,.15);
+    --line-soft:rgba(148,163,184,.10);
     --ink:#F8FAFC;
-    --muted:#94A3B8;
-    --muted2:#64748B;
+    --muted:#9FB0C7;
+    --muted2:#6F819B;
     --mint:#34D399;
     --mint2:#10B981;
     --mint-hi:#6EE7B7;
@@ -58,19 +58,19 @@
     --r-lg:24px;
     --r-md:16px;
     --r-sm:12px;
-    --shadow:0 16px 40px -24px rgba(0,0,0,.85);
-    --control:rgba(255,255,255,.05);
-    --control2:rgba(255,255,255,.035);
-    --control3:rgba(255,255,255,.08);
-    --inset:rgba(0,0,0,.18);
-    --inset2:rgba(0,0,0,.25);
-    --field:rgba(0,0,0,.26);
-    --nav-bg:rgba(11,15,20,.88);
-    --track:rgba(255,255,255,.08);
-    --ring-track:rgba(255,255,255,.08);
+    --shadow:0 22px 46px -26px rgba(0,0,0,.92),0 2px 8px -4px rgba(0,0,0,.45);
+    --control:rgba(255,255,255,.055);
+    --control2:rgba(255,255,255,.04);
+    --control3:rgba(255,255,255,.09);
+    --inset:rgba(0,0,0,.20);
+    --inset2:rgba(0,0,0,.28);
+    --field:rgba(0,0,0,.28);
+    --nav-bg:rgba(17,24,39,.78);
+    --track:rgba(255,255,255,.09);
+    --ring-track:rgba(255,255,255,.10);
     --ring-tick:rgba(255,255,255,.24);
-    --top-line:rgba(255,255,255,.28);
-    --toast-bg:rgba(26,35,46,.97);
+    --top-line:rgba(255,255,255,.34);
+    --toast-bg:rgba(19,28,46,.97);
     --overlay:rgba(3,6,10,.66);
     --chart-grid:rgba(255,255,255,.18);
     --safe-t:env(safe-area-inset-top,0px);
@@ -87,9 +87,10 @@
     line-height:1.5;
     -webkit-font-smoothing:antialiased;
     background:
-      radial-gradient(760px 420px at 8% -8%, rgba(52,211,153,.14) 0%, rgba(52,211,153,0) 62%),
-      radial-gradient(680px 380px at 108% 2%, rgba(96,165,250,.10) 0%, rgba(96,165,250,0) 58%),
-      radial-gradient(900px 620px at 50% 115%, rgba(251,146,60,.07) 0%, rgba(251,146,60,0) 65%),
+      radial-gradient(760px 460px at 6% -10%, rgba(52,211,153,.22) 0%, rgba(52,211,153,0) 62%),
+      radial-gradient(700px 420px at 108% 0%, rgba(96,165,250,.16) 0%, rgba(96,165,250,0) 58%),
+      radial-gradient(560px 420px at 100% 42%, rgba(167,139,250,.09) 0%, rgba(167,139,250,0) 60%),
+      radial-gradient(920px 640px at 45% 118%, rgba(251,146,60,.10) 0%, rgba(251,146,60,0) 65%),
       linear-gradient(168deg, var(--bg), var(--bg2));
     background-attachment:fixed;
     min-height:100vh;
@@ -925,14 +926,14 @@
   :root[data-theme="dark"]{color-scheme:dark}
   :root[data-theme="light"]{
     color-scheme:light;
-    --bg:#F4F6F9;
-    --bg2:#F5F7FA;
+    --bg:#F5F7FC;
+    --bg2:#EDF2FA;
     --surface:#FFFFFF;
-    --surface2:#EEF2F7;
+    --surface2:#EEF3FA;
     --card-a:#FFFFFF;
     --card-b:#FFFFFF;
-    --line:rgba(15,23,42,.10);
-    --line-soft:rgba(15,23,42,.065);
+    --line:rgba(15,23,42,.05);
+    --line-soft:rgba(15,23,42,.04);
     --ink:#0F172A;
     --muted:#475569;
     --muted2:#5B6B82;
@@ -947,27 +948,28 @@
     --nec-need:#1D4ED8;
     --nec-flex:#A84B08;
     --nec-want:#BE123C;
-    --shadow:0 10px 28px -22px rgba(15,23,42,.24),0 1px 2px rgba(15,23,42,.04);
-    --control:#F1F5F9;
-    --control2:#F8FAFC;
-    --control3:#E2E8F0;
-    --inset:#F8FAFC;
-    --inset2:#F1F5F9;
+    --shadow:0 16px 36px -22px rgba(15,23,42,.22),0 2px 8px -4px rgba(15,23,42,.06);
+    --control:#F1F5FB;
+    --control2:#F7F9FD;
+    --control3:#E4EAF4;
+    --inset:#F6F8FD;
+    --inset2:#EEF2F9;
     --field:#FFFFFF;
-    --nav-bg:rgba(244,246,249,.94);
-    --track:rgba(15,23,42,.08);
-    --ring-track:rgba(15,23,42,.10);
-    --ring-tick:rgba(15,23,42,.22);
-    --top-line:rgba(15,23,42,.10);
+    --nav-bg:rgba(255,255,255,.80);
+    --track:rgba(15,23,42,.07);
+    --ring-track:rgba(15,23,42,.09);
+    --ring-tick:rgba(15,23,42,.20);
+    --top-line:rgba(15,23,42,.08);
     --toast-bg:rgba(255,255,255,.98);
     --overlay:rgba(15,23,42,.38);
-    --chart-grid:rgba(15,23,42,.16);
+    --chart-grid:rgba(15,23,42,.14);
   }
   :root[data-theme="light"] body{
     background:
-      radial-gradient(760px 420px at 8% -8%, rgba(5,150,105,.08) 0%, rgba(5,150,105,0) 62%),
-      radial-gradient(680px 380px at 108% 2%, rgba(37,99,235,.06) 0%, rgba(37,99,235,0) 58%),
-      radial-gradient(900px 620px at 50% 115%, rgba(194,65,12,.045) 0%, rgba(194,65,12,0) 65%),
+      radial-gradient(760px 460px at 6% -10%, rgba(5,150,105,.14) 0%, rgba(5,150,105,0) 62%),
+      radial-gradient(700px 420px at 108% 0%, rgba(37,99,235,.10) 0%, rgba(37,99,235,0) 58%),
+      radial-gradient(560px 420px at 100% 42%, rgba(124,58,237,.06) 0%, rgba(124,58,237,0) 60%),
+      radial-gradient(920px 640px at 45% 118%, rgba(234,88,12,.08) 0%, rgba(234,88,12,0) 65%),
       linear-gradient(168deg, var(--bg), var(--bg2));
   }
   :root[data-theme="light"] .logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -12px rgba(4,120,87,.45)}
@@ -1216,6 +1218,259 @@
   .amount-row .amt-input{min-height:44px;cursor:text}
   .primary{min-height:48px}
   :focus-visible{outline:2px solid rgba(52,211,153,.65);outline-offset:2px}
+
+  /* ---------- v2.3.3: 视觉与质感翻新（翡翠渐变主卡 / 主题圆环 / 暖橙花钱卡 / 彩色徽章 / 磨砂悬浮底栏） ---------- */
+  /* 1) 彩色渐变主角卡：全部目标加起来 */
+  .hero{
+    background:
+      radial-gradient(120% 120% at 90% 2%, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 46%),
+      radial-gradient(110% 110% at 6% 104%, rgba(3,60,45,.55) 0%, rgba(3,60,45,0) 62%),
+      linear-gradient(135deg,#064E3B 0%,#047857 32%,#059669 66%,#10B981 100%);
+    border-color:rgba(110,231,183,.30);
+    box-shadow:0 22px 40px -20px rgba(5,150,105,.55),0 6px 16px -8px rgba(6,95,70,.35),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .hero::after{
+    content:"";position:absolute;right:-38px;top:-46px;width:152px;height:152px;border-radius:50%;
+    background:radial-gradient(circle at 36% 36%, rgba(255,255,255,.34), rgba(255,255,255,.07) 54%, rgba(255,255,255,0) 70%);
+    border:1px solid rgba(255,255,255,.18);
+  }
+  .hero .label{color:rgba(255,255,255,.88);font-weight:600;letter-spacing:.05em}
+  .hero .total{color:#FFFFFF;text-shadow:0 3px 14px rgba(2,44,34,.35)}
+  .hero .sub{color:rgba(255,255,255,.86)}
+  .hero-chip{border-color:rgba(255,255,255,.26);background:rgba(3,32,24,.40);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font-weight:700}
+  .hero-chip.down{border-color:rgba(254,243,199,.5);background:rgba(90,36,2,.42);color:#FFFBEB}
+  .hero .streak-pill{border-color:rgba(255,255,255,.26);background:rgba(3,32,24,.40);color:#FFFFFF}
+  :root[data-theme="light"] .hero{
+    background:
+      radial-gradient(120% 120% at 90% 2%, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 46%),
+      radial-gradient(110% 110% at 6% 104%, rgba(3,60,45,.55) 0%, rgba(3,60,45,0) 62%),
+      linear-gradient(135deg,#064E3B 0%,#047857 32%,#059669 66%,#10B981 100%);
+    border-color:rgba(110,231,183,.30);
+    box-shadow:0 22px 40px -20px rgba(5,150,105,.55),0 6px 16px -8px rgba(6,95,70,.35),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  :root[data-theme="light"] .hero .total{color:#FFFFFF}
+  :root[data-theme="light"] .hero .label{color:rgba(255,255,255,.88)}
+  :root[data-theme="light"] .hero .sub{color:rgba(255,255,255,.86)}
+  :root[data-theme="light"] .hero-chip{border-color:rgba(255,255,255,.26);background:rgba(3,32,24,.40);color:#FFFFFF}
+  :root[data-theme="light"] .hero-chip.down{border-color:rgba(254,243,199,.5);background:rgba(90,36,2,.42);color:#FFFBEB}
+  :root[data-theme="light"] .hero .streak-pill{border-color:rgba(255,255,255,.26);background:rgba(3,32,24,.40);color:#FFFFFF}
+
+  /* 2) 本月花出：暖桃橙渐变卡面 + 预算微进度条 */
+  .spend-card{
+    background:
+      radial-gradient(110% 100% at 100% 0%, rgba(255,255,255,.12), rgba(255,255,255,0) 55%),
+      radial-gradient(100% 100% at 0% 100%, rgba(251,113,133,.16), rgba(251,113,133,0) 62%),
+      linear-gradient(150deg,#3B2419 0%,#2C1D2B 50%,#131C2E 100%);
+    border-color:rgba(251,146,60,.28);
+    box-shadow:0 20px 38px -22px rgba(251,146,60,.5),0 4px 12px -6px rgba(0,0,0,.5);
+  }
+  .spend-card .sc-label{color:#FFD3B0;font-weight:600}
+  .spend-card .sc-total{color:#FFB285;text-shadow:0 2px 12px rgba(251,113,133,.25)}
+  .spend-card .sc-sub{color:rgba(255,213,190,.92)}
+  .spend-card .sc-link{color:#FFAD82;font-weight:700}
+  .sc-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin:7px 0 5px}
+  .sc-bar>i{display:block;height:100%;min-width:3px;border-radius:999px;background:linear-gradient(90deg,#FDBA74,#FB7185);box-shadow:0 0 8px rgba(251,113,133,.6)}
+  .sc-bar.over>i{background:linear-gradient(90deg,#FB923C,#EF4444)}
+  :root[data-theme="light"] .spend-card{
+    background:
+      radial-gradient(110% 100% at 100% 0%, rgba(255,255,255,.8), rgba(255,255,255,0) 55%),
+      linear-gradient(150deg,#FFE7CF 0%,#FFDEDA 55%,#FFF1DE 100%);
+    border-color:rgba(251,146,60,.26);
+    box-shadow:0 18px 34px -22px rgba(234,88,12,.5),0 3px 10px -6px rgba(251,146,60,.25);
+  }
+  :root[data-theme="light"] .spend-card .sc-label{color:#9A3412}
+  :root[data-theme="light"] .spend-card .sc-total{color:#C2410C;text-shadow:none}
+  :root[data-theme="light"] .spend-card .sc-sub{color:#9A3412}
+  :root[data-theme="light"] .spend-card .sc-link{color:#B93D0C}
+  :root[data-theme="light"] .sc-bar{background:rgba(154,52,18,.14)}
+
+  /* 3) 目标进度卡：跟随 accent 的渐变光晕 + 加粗渐变圆环 */
+  .goal-card{
+    border-color:rgba(var(--acc-rgb),.30);
+    background:
+      radial-gradient(118% 96% at 100% 0%, rgba(var(--acc-rgb),.32) 0%, rgba(var(--acc-rgb),0) 58%),
+      radial-gradient(90% 90% at 0% 100%, rgba(var(--acc-rgb),.13) 0%, rgba(var(--acc-rgb),0) 62%),
+      linear-gradient(160deg,#131C2E 0%,#111827 100%);
+    box-shadow:0 22px 44px -26px rgba(var(--acc-rgb),.55),var(--shadow);
+  }
+  :root[data-theme="light"] .goal-card{
+    border-color:rgba(var(--acc-rgb),.22);
+    background:
+      radial-gradient(118% 96% at 100% 0%, rgba(var(--acc-rgb),.18) 0%, rgba(var(--acc-rgb),0) 58%),
+      radial-gradient(90% 90% at 0% 100%, rgba(var(--acc-rgb),.06) 0%, rgba(var(--acc-rgb),0) 62%),
+      linear-gradient(160deg,#FFFFFF 0%,rgba(var(--acc-rgb),.05) 100%);
+    box-shadow:0 22px 38px -24px rgba(var(--acc-rgb),.38),0 6px 16px -12px rgba(15,23,42,.12);
+  }
+  .ring-track{stroke:rgba(255,255,255,.10);stroke-width:11}
+  .ring-prog{stroke:url(#ringGrad);stroke-width:11;filter:drop-shadow(0 0 6px rgba(var(--acc-rgb),.55))}
+  .ring-halo{fill:rgba(var(--acc-rgb),.24)}
+  .ring-glow{fill:var(--acc-hi);stroke:#FFFFFF;stroke-width:1.6;filter:drop-shadow(0 0 7px rgba(var(--acc-rgb),.95))}
+  .ring-center .num{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--ink);text-shadow:none}
+  .ring-center .pct{font-size:12px;font-weight:800;color:var(--acc);background:rgba(var(--acc-rgb),.12);padding:1px 7px;border-radius:999px;margin-top:2px}
+  .ring-center .of{color:var(--muted)}
+  .goal-emoji{
+    background:linear-gradient(145deg, rgba(var(--acc-rgb),.30), rgba(var(--acc-rgb),.10));
+    border-color:rgba(var(--acc-rgb),.34);
+    box-shadow:0 8px 16px -10px rgba(var(--acc-rgb),.60),inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  :root[data-theme="light"] .ring-track{stroke:var(--ring-track)}
+  :root[data-theme="light"] .ring-prog{stroke:url(#ringGrad);filter:drop-shadow(0 0 4px rgba(var(--acc-rgb),.30))}
+  :root[data-theme="light"] .ring-halo{fill:rgba(var(--acc-rgb),.16)}
+  :root[data-theme="light"] .ring-glow{stroke:#FFFFFF}
+
+  /* 4) 功能入口与卡片：按语义淡色渐变铺底 */
+  .tool-link{padding:11px 10px;gap:7px;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 18px 32px -24px rgba(0,0,0,.9)}
+  .tool-link.plans{background:linear-gradient(145deg,rgba(251,191,36,.22),rgba(249,115,22,.10) 58%,#131C2E 100%);border-color:rgba(251,191,36,.28)}
+  .tool-link.cool{background:linear-gradient(145deg,rgba(96,165,250,.24),rgba(34,211,238,.10) 58%,#131C2E 100%);border-color:rgba(96,165,250,.28)}
+  .tl-ico{width:28px;height:28px;flex:0 0 28px;border-radius:10px;display:grid;place-items:center;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 14px -8px rgba(0,0,0,.5)}
+  .plans .tl-ico{background:linear-gradient(145deg,#FDE68A,#F59E0B)}
+  .cool .tl-ico{background:linear-gradient(145deg,#BFDBFE,#38BDF8)}
+  .tl-main{flex:1;min-width:0;display:block}
+  .tool-link .tl-t{display:block;font-size:12px;font-weight:700;white-space:nowrap}
+  .tool-link em{max-width:none;font-size:10px}
+  .tool-link .tl-badge{flex:0 0 auto}
+  .tool-link .tl-badge.blue{color:#7DD3FC;background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.32)}
+  .weekly-card{
+    border-color:rgba(167,139,250,.30);
+    background:
+      radial-gradient(120% 130% at 100% 0%, rgba(167,139,250,.28), rgba(167,139,250,0) 58%),
+      radial-gradient(95% 115% at 0% 100%, rgba(52,211,153,.16), rgba(52,211,153,0) 62%),
+      linear-gradient(160deg,#131C2E,#111827);
+    box-shadow:0 22px 40px -26px rgba(139,92,246,.5),var(--shadow);
+  }
+  .recovery-card{
+    border-color:rgba(96,165,250,.30);
+    background:
+      radial-gradient(120% 130% at 100% 0%, rgba(96,165,250,.26), rgba(96,165,250,0) 58%),
+      linear-gradient(160deg,#131C2E,#111827);
+  }
+  :root[data-theme="light"] .tool-link.plans{background:linear-gradient(145deg,#FFF4D8 0%,#FFE7C2 100%);border-color:rgba(245,158,11,.20);box-shadow:0 16px 28px -20px rgba(217,119,6,.45),0 2px 6px -4px rgba(15,23,42,.05)}
+  :root[data-theme="light"] .tool-link.cool{background:linear-gradient(145deg,#E6F3FF 0%,#DCEBFF 100%);border-color:rgba(59,130,246,.18);box-shadow:0 16px 28px -20px rgba(37,99,235,.40),0 2px 6px -4px rgba(15,23,42,.05)}
+  :root[data-theme="light"] .tool-link .tl-badge.blue{color:#075985;background:rgba(14,165,233,.12);border-color:rgba(14,165,233,.28)}
+  :root[data-theme="light"] .weekly-card{
+    border-color:rgba(124,58,237,.16);
+    background:
+      radial-gradient(120% 130% at 100% 0%, rgba(167,139,250,.20), rgba(167,139,250,0) 58%),
+      radial-gradient(95% 115% at 0% 100%, rgba(16,185,129,.12), rgba(16,185,129,0) 62%),
+      linear-gradient(160deg,#FBF8FF 0%,#F0FBF6 100%);
+    box-shadow:0 20px 36px -24px rgba(124,58,237,.35),0 4px 12px -8px rgba(15,23,42,.06);
+  }
+  :root[data-theme="light"] .recovery-card{
+    border-color:rgba(37,99,235,.16);
+    background:
+      radial-gradient(120% 130% at 100% 0%, rgba(59,130,246,.14), rgba(59,130,246,0) 58%),
+      linear-gradient(160deg,#F4FAFF 0%,#EEF6FF 100%);
+  }
+  :root[data-theme="light"] .due-card{
+    border-color:rgba(217,119,6,.20);
+    background:radial-gradient(120% 140% at 100% 0%,rgba(245,158,11,.14),rgba(245,158,11,0) 58%),linear-gradient(160deg,#FFFFFF,#FFFBF2);
+  }
+
+  /* 5) 卡片层次：白天去硬边、夜间微高光 */
+  .card::before{background:linear-gradient(90deg,transparent,var(--top-line),transparent)}
+  :root[data-theme="light"] .card{
+    border-color:rgba(15,23,42,.035);
+    box-shadow:0 18px 40px -26px rgba(15,23,42,.26),0 3px 10px -6px rgba(15,23,42,.06);
+  }
+
+  /* 6) 流水行、彩色图标徽章、分类胶囊、目标切换芯片 */
+  .rec{
+    border-radius:16px;border:1px solid var(--line-soft);
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+    box-shadow:0 10px 22px -20px rgba(0,0,0,.8);
+  }
+  .rec-ico{
+    width:36px;height:36px;flex:0 0 36px;border-radius:12px;font-size:15px;font-weight:800;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 14px -10px rgba(0,0,0,.7);
+  }
+  .rec-ico.in{background:linear-gradient(145deg,#34D399,#059669);border:0;color:#021A13}
+  .rec-ico.out{background:linear-gradient(145deg,#FDBA74,#F97316);border:0;color:#2A1204}
+  .rec-ico.exp{background:linear-gradient(145deg,rgba(251,146,60,.34),rgba(251,113,133,.20));border:1px solid rgba(251,146,60,.28);color:#FFE4D1;font-size:17px}
+  :root[data-theme="light"] .rec{
+    background:linear-gradient(180deg,#F9FBFF,#F4F7FD);border-color:transparent;
+    box-shadow:0 8px 18px -16px rgba(15,23,42,.22);
+  }
+  :root[data-theme="light"] .rec-ico.in{color:#021A13;border:0}
+  :root[data-theme="light"] .rec-ico.out{color:#2A1204;border:0}
+  :root[data-theme="light"] .rec-ico.exp{color:#7C2D12;border-color:rgba(234,88,12,.16);background:linear-gradient(145deg,#FFE4CE,#FFD9DC)}
+
+  .tag{gap:4px;border:1px solid var(--line-soft);background:rgba(255,255,255,.045);font-weight:600}
+  .tag[data-ico]::before{content:attr(data-ico);font-size:12.5px;line-height:1;margin-right:1px}
+  .tag.on{background:linear-gradient(135deg,rgba(52,211,153,.24),rgba(16,185,129,.08));border-color:rgba(52,211,153,.45);box-shadow:0 8px 16px -12px rgba(52,211,153,.55)}
+  .tag.out.on{background:linear-gradient(135deg,rgba(251,146,60,.24),rgba(251,191,36,.08));border-color:rgba(251,146,60,.45);box-shadow:0 8px 16px -12px rgba(251,146,60,.5)}
+  :root[data-theme="light"] .tag{background:#F4F7FC;border-color:transparent}
+  :root[data-theme="light"] .tag.on{background:linear-gradient(135deg,rgba(4,120,87,.16),rgba(4,120,87,.05));border-color:rgba(4,120,87,.35);box-shadow:0 8px 16px -14px rgba(4,120,87,.5)}
+  :root[data-theme="light"] .tag.out.on{background:linear-gradient(135deg,rgba(194,65,12,.16),rgba(194,65,12,.05));border-color:rgba(194,65,12,.35);color:var(--coral);box-shadow:0 8px 16px -14px rgba(194,65,12,.45)}
+  :root[data-theme="light"] .tag.warm.on{background:linear-gradient(135deg,rgba(194,65,12,.16),rgba(194,65,12,.05));border-color:rgba(194,65,12,.35);color:var(--coral)}
+
+  .chip{background:rgba(255,255,255,.06);border-color:var(--line-soft);border-radius:12px;font-weight:700}
+  .chip.on{background:linear-gradient(135deg,rgba(52,211,153,.26),rgba(16,185,129,.10));border-color:rgba(52,211,153,.5);box-shadow:0 8px 16px -12px rgba(52,211,153,.55)}
+  :root[data-theme="light"] .chip{background:#F4F7FC;border-color:transparent}
+  :root[data-theme="light"] .chip.on{background:linear-gradient(135deg,rgba(4,120,87,.14),rgba(4,120,87,.04));border-color:rgba(4,120,87,.38)}
+
+  .gchip{padding:5px 13px 5px 5px;gap:7px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);box-shadow:0 8px 16px -14px rgba(0,0,0,.7)}
+  .gchip-ico{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:linear-gradient(145deg,rgba(var(--acc-rgb),.32),rgba(var(--acc-rgb),.10));border:1px solid rgba(var(--acc-rgb),.26)}
+  .gchip.on{background:linear-gradient(135deg,rgba(var(--acc-rgb),.24),rgba(var(--acc-rgb),.08));border-color:rgba(var(--acc-rgb),.50);box-shadow:0 10px 20px -14px rgba(var(--acc-rgb),.65),inset 0 0 0 1px rgba(var(--acc-rgb),.25)}
+  .gchip.add{padding:5px 14px;background:transparent;box-shadow:none}
+  :root[data-theme="light"] .gchip{background:#FFFFFF;border-color:rgba(15,23,42,.05);box-shadow:0 8px 18px -14px rgba(15,23,42,.28)}
+  :root[data-theme="light"] .gchip.on{background:linear-gradient(135deg,rgba(var(--acc-rgb),.16),rgba(var(--acc-rgb),.05));border-color:rgba(var(--acc-rgb),.36);box-shadow:0 10px 18px -14px rgba(var(--acc-rgb),.5)}
+  :root[data-theme="light"] .gchip.add{background:transparent;border-color:rgba(4,120,87,.30)}
+
+  /* 7) 主按钮：主题双色渐变 + 柔和彩色投影 + 按压回弹 */
+  .primary{
+    background:linear-gradient(120deg,#0EA5A0 0%,#10B981 46%,#34D399 100%);
+    color:#04251B;
+    box-shadow:0 16px 28px -14px rgba(16,185,129,.75),0 4px 12px -6px rgba(6,182,212,.32),inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .16s cubic-bezier(.22,1.4,.36,1),filter .18s,box-shadow .18s;
+  }
+  .primary:active{transform:scale(.965);filter:brightness(1.03)}
+  .primary.out{background:linear-gradient(120deg,#F59E0B 0%,#FB923C 52%,#F97316 100%);color:#2A1604;box-shadow:0 16px 28px -14px rgba(245,158,11,.65),inset 0 1px 0 rgba(255,255,255,.45)}
+  .primary.expense{background:linear-gradient(120deg,#FB923C 0%,#FB7185 100%);color:#2A0A0A;box-shadow:0 16px 28px -14px rgba(251,113,133,.65),inset 0 1px 0 rgba(255,255,255,.45)}
+  .mbtn.primary,.due-actions .db.confirm,.cool-actions .cb.save,.plan-actions .mini.go,.an-btn.transfer{background:linear-gradient(120deg,#0EA5A0 0%,#10B981 50%,#34D399 100%);box-shadow:0 12px 22px -14px rgba(16,185,129,.75)}
+
+  /* 8) 底部导航：悬浮磨砂玻璃胶囊 */
+  .bottomnav{
+    left:12px;right:12px;bottom:calc(var(--safe-b) + 10px);
+    border-radius:26px;padding:7px 8px;
+    background:linear-gradient(180deg,rgba(19,28,46,.78),rgba(17,24,39,.90));
+    -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 22px 44px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .nav-btn{min-height:48px;border-radius:18px;padding:6px 0 5px}
+  .nav-btn.on{
+    color:var(--mint);
+    background:linear-gradient(135deg,rgba(52,211,153,.26),rgba(16,185,129,.12));
+    box-shadow:inset 0 0 0 1px rgba(52,211,153,.32),0 8px 18px -12px rgba(52,211,153,.55);
+  }
+  .nav-btn.on svg{filter:drop-shadow(0 2px 6px rgba(52,211,153,.55))}
+  :root[data-theme="light"] .bottomnav{
+    background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.80));
+    border-color:rgba(255,255,255,.95);
+    box-shadow:0 22px 42px -18px rgba(15,23,42,.38),0 2px 8px -2px rgba(15,23,42,.08),inset 0 1px 0 #FFFFFF;
+  }
+  :root[data-theme="light"] .nav-btn.on{
+    background:linear-gradient(135deg,rgba(4,120,87,.16),rgba(16,185,129,.08));
+    box-shadow:inset 0 0 0 1px rgba(4,120,87,.28),0 8px 16px -12px rgba(4,120,87,.45);
+  }
+
+  /* 9) 统计卡片与花钱分析卡 */
+  .stat{border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card-a),var(--card-b));box-shadow:var(--shadow)}
+  .stat.wide{background:linear-gradient(135deg,rgba(16,185,129,.26),rgba(52,211,153,.08) 60%,#131C2E);border-color:rgba(52,211,153,.24)}
+  .stat.wide.coral{background:linear-gradient(135deg,rgba(251,146,60,.28),rgba(251,113,133,.10) 60%,#131C2E);border-color:rgba(251,146,60,.26)}
+  .analysis-card{border-color:rgba(251,146,60,.26);background:radial-gradient(120% 140% at 100% 0%,rgba(251,146,60,.20),rgba(251,146,60,0) 58%),linear-gradient(160deg,#131C2E,#111827)}
+  :root[data-theme="light"] .stat{background:#FFFFFF;border-color:rgba(15,23,42,.035);box-shadow:0 16px 34px -24px rgba(15,23,42,.26),0 2px 8px -6px rgba(15,23,42,.06)}
+  :root[data-theme="light"] .stat.wide{background:linear-gradient(135deg,#E3F7EE 0%,#F0FBF6 60%,#FFFFFF 100%);border-color:rgba(4,120,87,.14)}
+  :root[data-theme="light"] .stat.wide.coral{background:linear-gradient(135deg,#FFE8D2 0%,#FFEFE6 60%,#FFFFFF 100%);border-color:rgba(234,88,12,.16)}
+  :root[data-theme="light"] .analysis-card{border-color:rgba(234,88,12,.18);background:radial-gradient(120% 140% at 100% 0%,rgba(251,146,60,.16),rgba(251,146,60,0) 58%),linear-gradient(160deg,#FFFFFF 0%,#FFF8F1 100%)}
+
+  /* 10) 小屏圆环字号保持不溢出 */
+  @media (max-width:480px){
+    .ring-center .num{font-size:21px}
+    .ring-center .num.eta{font-size:14px}
+    .ring-center .of{font-size:9.5px}
+    .ring-center .pct{font-size:10.5px;padding:1px 6px;margin-top:1px}
+  }
 </style>
 </head>
 <body>
@@ -1244,7 +1499,7 @@
   </nav>
 
   <main id="view" class="view"></main>
-  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.3.2</footer>
+  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.3.3</footer>
 </div>
 
 <nav class="bottomnav" aria-label="底部导航">
@@ -1306,7 +1561,7 @@
   const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-  const APP_VERSION = '2.3.2';
+  const APP_VERSION = '2.3.3';
   const CATS_IN = ['工资结余', '省下消费', '副业/奖金', '零钱凑整', '利息/理财', '挑战打卡', '其他'];
   const CATS_OUT = ['临时周转', '计划支出', '调整'];
   const catsFor = (type) => (type === 'out' ? CATS_OUT : CATS_IN);
@@ -1359,6 +1614,9 @@
   };
   const EXPENSE_QUICK = [20, 50, 100, 200];
   const CAT_ICON = { '餐饮': '🍜', '房租/房贷': '🏠', '通勤/交通': '🚌', '日常购物': '🛒', '育儿/家庭': '🧸', '订阅/娱乐': '🎬', '医疗/健康': '💊', '社交/人情': '🎁', '其他': '💸' };
+  /* v2.3.3：分类胶囊的彩色小徽章图标 */
+  const CAT_BADGE = { '工资结余': '💼', '省下消费': '🍵', '副业/奖金': '✨', '零钱凑整': '🪙', '利息/理财': '📈', '挑战打卡': '🏆', '其他': '🏷️', '临时周转': '🔄', '计划支出': '📋', '调整': '⚖️' };
+  function catBadge(c) { return CAT_BADGE[c] || CAT_ICON[c] || ''; }
   function defaultNecessity(cat) { return CAT_NEC[cat] || 'flex'; }
 
   /* ---------- v2.2：中文语音记账文本解析（纯本地规则，零网络） ---------- */
@@ -2721,10 +2979,14 @@
     return '<div class="ring-col">' +
       '<button type="button" class="ring-wrap" data-action="cycle-ring" aria-label="点击切换圆环显示：已存、还差、预计达成。当前：' + esc(String(center).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()) + '">' +
         '<svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">' +
+          '<defs><linearGradient id="ringGrad" gradientUnits="userSpaceOnUse" x1="16" y1="8" x2="104" y2="112">' +
+            '<stop offset="0" style="stop-color:var(--acc-hi)"></stop>' +
+            '<stop offset="1" style="stop-color:var(--acc)"></stop>' +
+          '</linearGradient></defs>' +
           '<circle class="ring-track" cx="60" cy="60" r="' + R + '"></circle>' +
           '<circle class="ring-prog" id="ringProg" cx="60" cy="60" r="' + R + '" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" transform="rotate(-90 60 60)"></circle>' +
           ringSeg(target, R, frac) +
-          (frac > 0.004 ? '<circle class="ring-glow" id="ringGlow" cx="' + gx + '" cy="' + gy + '" r="4.4"></circle>' : '') +
+          (frac > 0.004 ? '<circle class="ring-halo" cx="' + gx + '" cy="' + gy + '" r="10"></circle><circle class="ring-glow" id="ringGlow" cx="' + gx + '" cy="' + gy + '" r="5.2"></circle>' : '') +
         '</svg>' +
         center +
       '</button>' +
@@ -2916,7 +3178,7 @@
         '<div class="field-label">分类</div>' +
         '<div class="tag-row">' +
           EXP_CATS.map(function (c) {
-            return '<button type="button" class="tag ' + (expDraft.category === c ? 'on' : '') + '" data-action="exp-cat" data-cat="' + esc(c) + '" aria-pressed="' + (expDraft.category === c) + '">' + esc(c) + '</button>';
+            return '<button type="button" class="tag ' + (expDraft.category === c ? 'on' : '') + '" data-ico="' + esc(catBadge(c)) + '" data-action="exp-cat" data-cat="' + esc(c) + '" aria-pressed="' + (expDraft.category === c) + '">' + esc(c) + '</button>';
           }).join('') +
         '</div>' +
         '<div class="field-label">这笔钱算什么</div>' +
@@ -2997,7 +3259,7 @@
         '<div class="field-label">分类</div>' +
         '<div class="tag-row">' +
           cats.map(function (c) {
-            return '<button type="button" class="tag ' + (draft.type === 'out' ? 'out' : '') + ' ' + (draft.category === c ? 'on' : '') + '" data-action="set-cat" data-cat="' + esc(c) + '" aria-pressed="' + (draft.category === c) + '">' + esc(c) + '</button>';
+            return '<button type="button" class="tag ' + (draft.type === 'out' ? 'out' : '') + ' ' + (draft.category === c ? 'on' : '') + '" data-ico="' + esc(catBadge(c)) + '" data-action="set-cat" data-cat="' + esc(c) + '" aria-pressed="' + (draft.category === c) + '">' + esc(c) + '</button>';
           }).join('') +
         '</div>' +
         (goals.length > 1
@@ -3115,13 +3377,15 @@
     const plansN = (state.recurringPlans || []).length;
     const activeCd = (state.cooldownItems || []).filter(function (c) { return c.status === 'active'; }).length;
     return '<div class="tool-links">' +
-      '<button type="button" class="tool-link" data-action="open-plans">' +
-        '<span><span class="tl-t">📅 定投计划</span><em>' + (plansN ? plansN + ' 个计划' : '还没设置') + '</em></span>' +
+      '<button type="button" class="tool-link plans" data-action="open-plans">' +
+        '<span class="tl-ico" aria-hidden="true">📅</span>' +
+        '<span class="tl-main"><span class="tl-t">定投计划</span><em>' + (plansN ? plansN + ' 个计划' : '还没设置') + '</em></span>' +
         (dueN ? '<b class="tl-badge due">' + dueN + ' 待确认</b>' : '<b class="tl-badge">管理</b>') +
       '</button>' +
-      '<button type="button" class="tool-link" data-action="open-cooldown">' +
-        '<span><span class="tl-t">🧊 冷静池</span><em>' + (activeCd ? activeCd + ' 件冷却中' : '想买先放一放') + '</em></span>' +
-        (activeCd ? '<b class="tl-badge">' + activeCd + ' 件</b>' : '<b class="tl-badge">进入</b>') +
+      '<button type="button" class="tool-link cool" data-action="open-cooldown">' +
+        '<span class="tl-ico" aria-hidden="true">🧊</span>' +
+        '<span class="tl-main"><span class="tl-t">冷静池</span><em>' + (activeCd ? activeCd + ' 件冷却中' : '想买先放一放') + '</em></span>' +
+        (activeCd ? '<b class="tl-badge blue">' + activeCd + ' 件</b>' : '<b class="tl-badge blue">进入</b>') +
       '</button>' +
     '</div>';
   }
@@ -3263,15 +3527,18 @@
     const targetTotal = goals.reduce(function (s, x) { return s + (Number(x.target) || 0); }, 0);
     const mn = monthNetNow();
     const streak = streakDays();
+    const monthBudget = Number(state.monthlyExpenseBudget) || 0;
     const chips = goals.length > 1
       ? '<div class="goal-chips">' + goals.map(function (x) {
           const ac = accentOf(x);
-          return '<button type="button" class="gchip ' + (g && x.id === g.id ? 'on' : '') + '" style="--acc-rgb:' + ac.rgb + '" data-action="switch-goal" data-id="' + x.id + '" data-accent="' + (x.accent || 'mint') + '"><i class="gdot" style="background:' + ac.color + '"></i><span>' + esc(x.emoji || '🌱') + '</span>' + esc(x.name) + '</button>';
+          return '<button type="button" class="gchip ' + (g && x.id === g.id ? 'on' : '') + '" style="--acc-rgb:' + ac.rgb + '" data-action="switch-goal" data-id="' + x.id + '" data-accent="' + (x.accent || 'mint') + '"><span class="gchip-ico" aria-hidden="true">' + esc(x.emoji || '🌱') + '</span><span>' + esc(x.name) + '</span></button>';
         }).join('') + '<button type="button" class="gchip add" data-action="new-goal">＋ 新目标</button></div>'
       : '';
     const wkStart = weekStartStr();
     const weekSpend = sumExp(expensesInRange(wkStart, addDaysStr(wkStart, 6)));
     const monthSpend = sumExp(expensesInRange(monthStartStr(), monthEndStr()));
+    const spendRatio = monthBudget > 0 ? Math.max(0, Math.min(100, (monthSpend / monthBudget) * 100)) : 0;
+    const spendOver = monthBudget > 0 && monthSpend > monthBudget;
     return '' +
       '<div class="home-wrap">' +
       dueCardHtml() +
@@ -3289,7 +3556,9 @@
               '</div>' +
             '</section>' +
             '<section class="card spend-card" id="homeSpendCard" data-action="goto-expense-stats" role="button" tabindex="0" aria-label="本月花出，点按查看花钱统计">' +
-              '<div><div class="sc-label">本月花出</div><div class="sc-total num">' + fmt(monthSpend) + '</div></div>' +
+              '<div><div class="sc-label">本月花出</div><div class="sc-total num">' + fmt(monthSpend) + '</div>' +
+                (monthBudget > 0 ? '<div class="sc-bar' + (spendOver ? ' over' : '') + '" aria-hidden="true"><i style="width:' + spendRatio.toFixed(1) + '%"></i></div>' : '') +
+              '</div>' +
               '<div><div class="sc-sub">本周 ' + fmt(weekSpend) + '</div>' +
               '<button type="button" class="link sc-link" data-action="goto-expense-stats">花钱统计 ›</button></div>' +
             '</section>' +
@@ -4260,7 +4529,7 @@
     root.setAttribute('data-theme-pref', themePref);
     root.style.colorScheme = resolved;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', resolved === 'light' ? '#F4F6F9' : '#0B0F14');
+    if (meta) meta.setAttribute('content', resolved === 'light' ? '#F5F7FC' : '#080D18');
     updateThemeUi();
   }
 
