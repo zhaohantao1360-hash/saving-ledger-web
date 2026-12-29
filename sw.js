@@ -1,4 +1,4 @@
-/* 存钱小账本 v2.3.1 · Service Worker
+/* 存钱小账本 v2.3.2 · Service Worker
    策略：
    - 导航 / HTML 走 network-first：GitHub Pages 一更新，用户下次打开就能拿到新版；
      离线时回退到缓存里的 index.html。
@@ -6,8 +6,8 @@
    - 新版本安装后不自动接管，等页面点「更新」发来 SKIP_WAITING 再切换，
      避免用户正在输入时被强制刷新。
 */
-const VERSION = '2.3.1';
-const CACHE = 'saving-ledger-v2.3.1';
+const VERSION = '2.3.2';
+const CACHE = 'saving-ledger-v2.3.2';
 const CORE = [
   './',
   './index.html',

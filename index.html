@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="存钱">
-<meta name="description" content="多目标存钱小账本 v2.3.1：存钱节奏与温和恢复、可跳过的周回顾、圆环进度 Hero 卡、目标达成出口、日常支出与语音记账、花钱统计与分析、定投计划、24 小时冷静池、52 周与 365 天挑战，数据只留在本机。">
+<meta name="description" content="多目标存钱小账本 v2.3.2：存钱 / 花钱整块点击热区修复，存钱节奏与温和恢复、可跳过的周回顾、圆环进度 Hero 卡、目标达成出口、日常支出与语音记账、花钱统计与分析、定投计划、24 小时冷静池、52 周与 365 天挑战，数据只留在本机。">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>存钱小账本</title>
@@ -1199,6 +1199,22 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
   }
+
+  /* ---------- v2.3.2: 整块点击热区（存钱 / 花钱 / 切换栏） ---------- */
+  button,[data-action]{touch-action:manipulation}
+  .seg button,.subtabs button,.tabs button{min-height:44px;width:100%;cursor:pointer}
+  .chip,.tag,.fchip,.gchip,.icon-btn,.voice-open,.link.sc-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .quick-row .chip,.tag-row .tag{padding-top:8px;padding-bottom:8px}
+  .hero[data-action],.spend-card[data-action],.card[data-action]{
+    cursor:pointer;min-height:44px;touch-action:manipulation;
+    transition:transform .12s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  .hero[data-action]:active,.spend-card[data-action]:active,.card[data-action]:active{transform:scale(.985)}
+  .spend-card .sc-link{width:100%;justify-content:flex-start;text-align:left}
+  .amount-row{min-height:44px;align-items:center;cursor:text;touch-action:manipulation}
+  .amount-row .cur{display:inline-flex;align-items:center;min-height:44px}
+  .amount-row .amt-input{min-height:44px;cursor:text}
+  .primary{min-height:48px}
   :focus-visible{outline:2px solid rgba(52,211,153,.65);outline-offset:2px}
 </style>
 </head>
@@ -1228,7 +1244,7 @@
   </nav>
 
   <main id="view" class="view"></main>
-  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.3.1</footer>
+  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.3.2</footer>
 </div>
 
 <nav class="bottomnav" aria-label="底部导航">
@@ -1290,7 +1306,7 @@
   const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-  const APP_VERSION = '2.3.1';
+  const APP_VERSION = '2.3.2';
   const CATS_IN = ['工资结余', '省下消费', '副业/奖金', '零钱凑整', '利息/理财', '挑战打卡', '其他'];
   const CATS_OUT = ['临时周转', '计划支出', '调整'];
   const catsFor = (type) => (type === 'out' ? CATS_OUT : CATS_IN);
@@ -2888,7 +2904,7 @@
           '<button type="button" data-action="set-type" data-type="out" aria-pressed="false">取出</button>' +
           '<button type="button" class="on expense" data-action="set-type" data-type="expense" aria-pressed="true">花钱</button>' +
         '</div>' +
-        '<div class="amount-row">' +
+        '<div class="amount-row" data-action="focus-amount">' +
           '<span class="cur">¥</span>' +
           '<input id="expAmtInput" class="amt-input num" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="' + (expDraft.amount === '' ? '' : esc(expDraft.amount)) + '" aria-label="支出金额" enterkeyhint="done">' +
         '</div>' +
@@ -2965,7 +2981,7 @@
     return '' +
       '<div id="recordForm">' +
         typeSeg() +
-        '<div class="amount-row">' +
+        '<div class="amount-row" data-action="focus-amount">' +
           '<span class="cur">¥</span>' +
           '<input id="amtInput" class="amt-input num" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="' + (draft.amount === '' ? '' : esc(draft.amount)) + '" aria-label="金额" enterkeyhint="done">' +
         '</div>' +
@@ -3264,7 +3280,7 @@
       '<div class="home-grid">' +
         '<div class="col">' +
           '<div class="core-grid">' +
-            '<section class="card hero">' +
+            '<section class="card hero" id="homeHeroCard" data-action="goto-stats" role="button" tabindex="0" aria-label="全部目标加起来，点按查看存钱统计">' +
               '<div class="label">全部目标加起来</div>' +
               '<div class="total num">' + fmt(total) + '</div>' +
               '<div class="hero-foot">' +
@@ -3272,7 +3288,7 @@
                 (streak > 0 ? '<span class="streak-pill">🔥 连续 ' + streak + ' 天</span>' : '<span class="sub">' + goals.length + ' 个目标</span>') +
               '</div>' +
             '</section>' +
-            '<section class="card spend-card" id="homeSpendCard">' +
+            '<section class="card spend-card" id="homeSpendCard" data-action="goto-expense-stats" role="button" tabindex="0" aria-label="本月花出，点按查看花钱统计">' +
               '<div><div class="sc-label">本月花出</div><div class="sc-total num">' + fmt(monthSpend) + '</div></div>' +
               '<div><div class="sc-sub">本周 ' + fmt(weekSpend) + '</div>' +
               '<button type="button" class="link sc-link" data-action="goto-expense-stats">花钱统计 ›</button></div>' +
@@ -5557,6 +5573,10 @@
     },
     'goto-stats': function () { statsTab = 'save'; setTab('stats'); },
     'goto-expense-stats': function () { statsTab = 'expense'; setTab('stats'); },
+    'focus-amount': function (el) {
+      const inp = el && el.querySelector ? el.querySelector('input') : null;
+      if (inp) inp.focus();
+    },
     'toggle-week': function (el) { toggleWeek(Number(el.getAttribute('data-w'))); },
     'toggle-365': function (el) { toggle365(Number(el.getAttribute('data-n'))); },
     'pick-365': function () { pick365(); },
@@ -5730,8 +5750,19 @@
     if (!el) return;
     const fn = ACTIONS[el.getAttribute('data-action')];
     if (fn) {
-      e.preventDefault();
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') e.preventDefault();
       fn(el, e);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const t = e.target;
+    if (!t || !t.getAttribute) return;
+    if (t.getAttribute('role') === 'button' && t.getAttribute('data-action') && t.tagName.toLowerCase() !== 'button') {
+      e.preventDefault();
+      t.click();
     }
   });
 
