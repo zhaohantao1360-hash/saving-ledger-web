@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="存钱">
-<meta name="description" content="多目标存钱小账本 v2.3.3：视觉与质感翻新（翡翠渐变主卡、跟随目标主题色的圆环卡、桃橙渐变花钱卡、彩色图标徽章、悬浮磨砂底栏）、圆环进度 Hero 卡、存钱节奏与温和恢复、日常支出与语音记账、花钱统计与分析、定投计划、24 小时冷静池、52 周与 365 天挑战，数据只留在本机。">
+<meta name="description" content="多目标存钱小账本 v2.3.4：流畅度专项优化 + 视觉与质感翻新（翡翠渐变主卡、跟随目标主题色的圆环卡、桃橙渐变花钱卡、彩色图标徽章、悬浮胶囊底栏）、圆环进度 Hero 卡、存钱节奏与温和恢复、日常支出与语音记账、花钱统计与分析、定投计划、24 小时冷静池、52 周与 365 天挑战，数据只留在本机。">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>存钱小账本</title>
@@ -1471,6 +1471,78 @@
     .ring-center .of{font-size:9.5px}
     .ring-center .pct{font-size:10.5px;padding:1px 6px;margin-top:1px}
   }
+
+  /* ---------- v2.3.4: 流畅度专项（固定背景层 / 去实时模糊 / 收紧阴影 / 即时按压反馈 / 减少重绘） ---------- */
+  /* 1) 渐变大背景固定成独立合成层，滚动时不再重绘五层 radial-gradient */
+  :root[data-theme] body{background:none}
+  body::before{
+    content:"";position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(760px 460px at 6% -10%, rgba(52,211,153,.22) 0%, rgba(52,211,153,0) 62%),
+      radial-gradient(700px 420px at 108% 0%, rgba(96,165,250,.16) 0%, rgba(96,165,250,0) 58%),
+      radial-gradient(560px 420px at 100% 42%, rgba(167,139,250,.09) 0%, rgba(167,139,250,0) 60%),
+      radial-gradient(920px 640px at 45% 118%, rgba(251,146,60,.10) 0%, rgba(251,146,60,0) 65%),
+      linear-gradient(168deg, var(--bg), var(--bg2));
+  }
+  :root[data-theme="light"] body::before{
+    background:
+      radial-gradient(760px 460px at 6% -10%, rgba(5,150,105,.14) 0%, rgba(5,150,105,0) 62%),
+      radial-gradient(700px 420px at 108% 0%, rgba(37,99,235,.10) 0%, rgba(37,99,235,0) 58%),
+      radial-gradient(560px 420px at 100% 42%, rgba(124,58,237,.06) 0%, rgba(124,58,237,0) 60%),
+      radial-gradient(920px 640px at 45% 118%, rgba(234,88,12,.08) 0%, rgba(234,88,12,0) 65%),
+      linear-gradient(168deg, var(--bg), var(--bg2));
+  }
+
+  /* 2) 全局阴影收紧：保留渐变卡面与彩色光晕，投影半径减半、层次靠细描边 */
+  :root{--shadow:0 12px 24px -18px rgba(0,0,0,.78),0 2px 6px -3px rgba(0,0,0,.32)}
+  :root[data-theme="light"]{--shadow:0 10px 22px -18px rgba(15,23,42,.22),0 2px 6px -4px rgba(15,23,42,.05)}
+  .hero,:root[data-theme="light"] .hero{
+    box-shadow:0 12px 24px -16px rgba(5,150,105,.45),0 3px 8px -5px rgba(6,95,70,.28),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .spend-card{box-shadow:0 12px 22px -16px rgba(251,146,60,.38),0 2px 8px -5px rgba(0,0,0,.35)}
+  :root[data-theme="light"] .spend-card{box-shadow:0 10px 20px -16px rgba(234,88,12,.36),0 2px 6px -4px rgba(251,146,60,.18)}
+  .goal-card{box-shadow:0 12px 24px -18px rgba(var(--acc-rgb),.45),var(--shadow)}
+  :root[data-theme="light"] .goal-card{box-shadow:0 12px 22px -18px rgba(var(--acc-rgb),.30),0 4px 10px -8px rgba(15,23,42,.08)}
+  .weekly-card{box-shadow:0 12px 22px -18px rgba(139,92,246,.38),var(--shadow)}
+  :root[data-theme="light"] .weekly-card{box-shadow:0 10px 20px -16px rgba(124,58,237,.26),0 2px 6px -4px rgba(15,23,42,.05)}
+  .tool-link{box-shadow:0 10px 20px -18px rgba(0,0,0,.75)}
+  :root[data-theme="light"] .tool-link.plans{box-shadow:0 8px 16px -14px rgba(217,119,6,.32),0 1px 4px -3px rgba(15,23,42,.04)}
+  :root[data-theme="light"] .tool-link.cool{box-shadow:0 8px 16px -14px rgba(37,99,235,.30),0 1px 4px -3px rgba(15,23,42,.04)}
+  .stat{box-shadow:var(--shadow)}
+  :root[data-theme="light"] .stat{box-shadow:0 8px 18px -16px rgba(15,23,42,.20),0 1px 5px -4px rgba(15,23,42,.05)}
+  :root[data-theme="light"] .card{box-shadow:0 10px 22px -18px rgba(15,23,42,.22),0 2px 6px -4px rgba(15,23,42,.05)}
+  .rec{box-shadow:0 6px 14px -14px rgba(0,0,0,.65)}
+  :root[data-theme="light"] .rec{box-shadow:0 5px 12px -12px rgba(15,23,42,.16)}
+
+  /* 3) 去掉实时 backdrop-filter：底栏 / 弹窗遮罩 / 主卡小胶囊改为高不透明度渐变底 */
+  .bottomnav{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    background:linear-gradient(180deg,rgba(23,34,54,.97),rgba(15,22,36,.985));
+    box-shadow:0 12px 26px -16px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);
+    transform:translateZ(0);
+  }
+  :root[data-theme="light"] .bottomnav{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.985),rgba(244,248,254,.975));
+    box-shadow:0 12px 24px -16px rgba(15,23,42,.26),0 2px 6px -3px rgba(15,23,42,.06),inset 0 1px 0 #FFFFFF;
+  }
+  .nav-btn.on{box-shadow:inset 0 0 0 1px rgba(52,211,153,.32),0 4px 10px -8px rgba(52,211,153,.45)}
+  .nav-btn.on svg{filter:drop-shadow(0 1px 3px rgba(52,211,153,.45))}
+  .modal-back{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(3,6,10,.76)}
+  :root[data-theme="light"] .modal-back{background:rgba(15,23,42,.44)}
+  .hero-chip{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+  /* 4) 容器隔离 + 干脆的按压反馈（不再给 box-shadow 做过渡） */
+  .card,.stat,.tool-link{contain:layout style}
+  .hero[data-action],.spend-card[data-action],.card[data-action]{transition:transform .09s ease,border-color .18s ease}
+  .nav-btn{transition:color .1s,background .1s,transform .06s}
+  .nav-btn:active{transform:scale(.96)}
+  .chip{transition:background .12s,border-color .12s,transform .06s}
+  .rec{transition:background .1s,transform .06s}
+  .primary{transition:transform .1s cubic-bezier(.22,1.4,.36,1),filter .12s}
+  .seg button,.tabs button,.subtabs button{transition:background .12s,color .12s}
+  .view-enter{animation:viewIn .2s cubic-bezier(.22,.85,.25,1)}
+  @keyframes viewIn{from{opacity:.85;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1499,7 +1571,7 @@
   </nav>
 
   <main id="view" class="view"></main>
-  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.3.3</footer>
+  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.3.4</footer>
 </div>
 
 <nav class="bottomnav" aria-label="底部导航">
@@ -1561,7 +1633,7 @@
   const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-  const APP_VERSION = '2.3.3';
+  const APP_VERSION = '2.3.4';
   const CATS_IN = ['工资结余', '省下消费', '副业/奖金', '零钱凑整', '利息/理财', '挑战打卡', '其他'];
   const CATS_OUT = ['临时周转', '计划支出', '调整'];
   const catsFor = (type) => (type === 'out' ? CATS_OUT : CATS_IN);
@@ -4541,7 +4613,8 @@
     toast('外观已切换为' + THEME_LABELS[themePref]);
   }
 
-  function render() {
+  // v2.3.4：只有切 Tab 时才重播 viewIn 入场动画（避免每次点击都强制回流 + 整页重绘）
+  function render(animate) {
     endExpiredPauses();
     $$('[data-tab]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-tab') === tab);
@@ -4553,9 +4626,13 @@
     else if (tab === 'challenge') html = viewChallenge();
     else html = viewMe();
     view.innerHTML = html;
-    view.classList.remove('view-enter');
-    void view.offsetWidth;
-    view.classList.add('view-enter');
+    if (animate) {
+      view.classList.remove('view-enter');
+      void view.offsetWidth;
+      view.classList.add('view-enter');
+    } else {
+      view.classList.remove('view-enter');
+    }
     updateSubmitLabel();
     tickCountdowns();
     postRenderMotion();
@@ -4569,10 +4646,14 @@
 
   function setTab(t, sub) {
     if (['home', 'stats', 'challenge', 'me'].indexOf(t) < 0) return;
+    const changed = tab !== t || (t === 'challenge' && sub && ['challenges', 'plans', 'cooldown'].indexOf(sub) >= 0 && challengeTab !== sub);
     tab = t;
     if (t === 'challenge' && ['challenges', 'plans', 'cooldown'].indexOf(sub) >= 0) challengeTab = sub;
-    render();
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    render(changed);
+    if (changed) {
+      // v2.3.4：切 Tab 直接回到顶部（不再叠一层平滑滚动动画，手感更跟手）
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
   }
 
   function updateSubmitLabel() {
@@ -5299,6 +5380,7 @@
   }
 
   function tickCountdowns() {
+    if (document.hidden) return;
     const nodes = $$('[data-cd-until]');
     if (!nodes.length) return;
     const now = Date.now();
