@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="存钱">
-<meta name="description" content="多目标存钱小账本 v2.3.4：流畅度专项优化 + 视觉与质感翻新（翡翠渐变主卡、跟随目标主题色的圆环卡、桃橙渐变花钱卡、彩色图标徽章、悬浮胶囊底栏）、圆环进度 Hero 卡、存钱节奏与温和恢复、日常支出与语音记账、花钱统计与分析、定投计划、24 小时冷静池、52 周与 365 天挑战，数据只留在本机。">
+<meta name="description" content="多目标存钱小账本 v2.3.5：流水搜索 150ms 防抖并避开输入法组字 + 流畅度专项优化 + 视觉与质感翻新（翡翠渐变主卡、跟随目标主题色的圆环卡、桃橙渐变花钱卡、彩色图标徽章、悬浮胶囊底栏）、圆环进度 Hero 卡、存钱节奏与温和恢复、日常支出与语音记账、花钱统计与分析、定投计划、24 小时冷静池、52 周与 365 天挑战，数据只留在本机。">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>存钱小账本</title>
@@ -1571,7 +1571,7 @@
   </nav>
 
   <main id="view" class="view"></main>
-  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.3.4</footer>
+  <footer class="foot">先存后花 · 数据只留在这台设备 · v2.3.5</footer>
 </div>
 
 <nav class="bottomnav" aria-label="底部导航">
@@ -1633,7 +1633,7 @@
   const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-  const APP_VERSION = '2.3.4';
+  const APP_VERSION = '2.3.5';
   const CATS_IN = ['工资结余', '省下消费', '副业/奖金', '零钱凑整', '利息/理财', '挑战打卡', '其他'];
   const CATS_OUT = ['临时周转', '计划支出', '调整'];
   const catsFor = (type) => (type === 'out' ? CATS_OUT : CATS_IN);
@@ -6142,13 +6142,30 @@
       cdDraft.amount = t.value;
     } else if (t.id === 'searchInput') {
       ledgerFilter.q = t.value;
-      const box = $('#ledgerList');
-      if (box) box.innerHTML = ledgerHtml();
+      // 输入法组字中不重绘；停顿 150ms 后再刷新，避免每个按键都重建整张流水列表
+      if (e.isComposing) return;
+      scheduleLedgerSearch();
     } else if (t.id === 'adjustRange') {
       if (adjustState) {
         adjustState.pct = Number(t.value) || 100;
         updateAdjustUi();
       }
+    }
+  });
+
+  let ledgerSearchTimer = null;
+  function scheduleLedgerSearch() {
+    clearTimeout(ledgerSearchTimer);
+    ledgerSearchTimer = setTimeout(function () {
+      const box = $('#ledgerList');
+      if (box) box.innerHTML = ledgerHtml();
+    }, 150);
+  }
+  document.addEventListener('compositionend', function (e) {
+    const t = e.target;
+    if (t && t.id === 'searchInput') {
+      ledgerFilter.q = t.value;
+      scheduleLedgerSearch();
     }
   });
 
