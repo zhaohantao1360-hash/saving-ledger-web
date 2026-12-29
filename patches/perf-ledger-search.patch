@@ -1,0 +1,37 @@
+--- a/index.html
++++ b/index.html
+@@ -6142,8 +6142,9 @@
+       cdDraft.amount = t.value;
+     } else if (t.id === 'searchInput') {
+       ledgerFilter.q = t.value;
+-      const box = $('#ledgerList');
+-      if (box) box.innerHTML = ledgerHtml();
++      // 输入法组字中不重绘；停顿 150ms 后再刷新，避免每个按键都重建整张流水列表
++      if (e.isComposing) return;
++      scheduleLedgerSearch();
+     } else if (t.id === 'adjustRange') {
+       if (adjustState) {
+         adjustState.pct = Number(t.value) || 100;
+@@ -6152,6 +6153,22 @@
+     }
+   });
+ 
++  let ledgerSearchTimer = null;
++  function scheduleLedgerSearch() {
++    clearTimeout(ledgerSearchTimer);
++    ledgerSearchTimer = setTimeout(function () {
++      const box = $('#ledgerList');
++      if (box) box.innerHTML = ledgerHtml();
++    }, 150);
++  }
++  document.addEventListener('compositionend', function (e) {
++    const t = e.target;
++    if (t && t.id === 'searchInput') {
++      ledgerFilter.q = t.value;
++      scheduleLedgerSearch();
++    }
++  });
++
+   document.addEventListener('change', function (e) {
+     const t = e.target;
+     if (!t) return;
